@@ -15,6 +15,8 @@ import { createVfxManager } from './entities/vfxManager.js';
 import { createSoundEngine } from './audio/soundEngine.js';
 import { createHud } from './ui/hud.js';
 import { createCarnetModal } from './ui/carnetModal.js';
+import { createSatireFeed } from './ui/satireFeed.js';
+import { createVictoryModal } from './ui/victoryModal.js';
 
 function bootstrap() {
   const canvas = document.getElementById('game-canvas');
@@ -81,6 +83,16 @@ function bootstrap() {
     patrimoineData,
     eventBus,
   });
+  const satireFeed = createSatireFeed({
+    rootElement: hudRoot,
+    patrimoineData,
+    eventBus,
+  });
+  const victoryModal = createVictoryModal({
+    rootElement: hudRoot,
+    patrimoineData,
+    eventBus,
+  });
   schnockis.emitProgress();
 
   // --- Redimensionnement responsive (PC + rotation mobile) ---
@@ -106,7 +118,8 @@ function bootstrap() {
     const dt = Math.min(Math.max(rawDt, 0.0001), MAX_DELTA_TIME);
 
     const input = inputManager.poll();
-    const snapshot = carnet.isOpen()
+    const isPausedByModal = carnet.isOpen() || victoryModal.isOpen();
+    const snapshot = isPausedByModal
       ? bobController.snapshot
       : bobController.update(dt, input, thirdPersonCamera.getYaw());
 
@@ -131,7 +144,7 @@ function bootstrap() {
     edgar.update(dt, snapshot, input, schnockis.getAerialTargets());
     thirdPersonCamera.update(dt, snapshot, input);
     vfxManager.update(dt);
-    hud.update(rawDt > 0 ? rawDt : dt, snapshot, input);
+    hud.update(rawDt > 0 ? rawDt : dt, snapshot, input, schnockis.getNextObjectiveInfo());
 
     renderer.render(scene, camera);
   }
@@ -152,6 +165,8 @@ function bootstrap() {
     world.dispose();
     atmosphere.dispose();
     soundEngine.dispose();
+    satireFeed.dispose();
+    victoryModal.dispose();
     carnet.dispose();
     hud.dispose();
     eventBus.clear();

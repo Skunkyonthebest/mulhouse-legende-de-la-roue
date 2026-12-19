@@ -61,5 +61,55 @@
     "FLASH INFO — Les Schnockis exigeraient la recette officielle de la tarte flambée avant toute négociation.",
     "FLASH INFO — L'Adjoint à la Réglementation verbalise une mini-soucoupe pour « stationnement gênant sur voie de tramway ».",
     "FLASH INFO — Temple Saint-Étienne : un corbeau local aurait déjà percé trois bulles de lévitation en moins d'une minute."
-  ]
+  ],
+  "communiquesSatire": [
+    {
+      "id": "com-maire-1",
+      "role": "Le Maire",
+      "badge": "Mairie",
+      "declencheur": "intro",
+      "texte": "Chers Mulhousiens, aucune panique : nous avons commandé une étude de faisabilité de 400 pages sur l'opportunité d'installer un panneau « Interdit aux Soucoupes »."
+    },
+    {
+      "id": "com-adjoint-1",
+      "role": "L'Adjoint à la Réglementation",
+      "badge": "Arrêté n°42",
+      "declencheur": "pylon",
+      "texte": "Je rappelle solennellement à ce dinosaure rouge de 3,5 mètres que l'escalade magnétique des façades classées nécessite un formulaire Cerfa en trois exemplaires."
+    },
+    {
+      "id": "com-com-1",
+      "role": "La Conseillère Com",
+      "badge": "Cellule Com",
+      "declencheur": "saved-1",
+      "texte": "On ne parle plus d'invasion extraterrestre, mais d'« événement immersif à fort rayonnement galactique ». Notre hashtag #MulhouseEnOrbite cartonne !"
+    },
+    {
+      "id": "com-ministre-1",
+      "role": "Le Ministre des Affaires Imprévues",
+      "badge": "Ministère",
+      "declencheur": "saved-2",
+      "texte": "J'ai dépêché un comité interministériel qui se réunira dès mardi prochain pour décider de la couleur de la commission d'enquête sur les bulles de lévitation."
+    },
+    {
+      "id": "com-adjoint-2",
+      "role": "L'Adjoint à la Réglementation",
+      "badge": "Arrêté n°43",
+      "declencheur": "saved-3",
+      "texte": "Les chats sur les toits (Coco et Poppy) ne portent pas de gilet haute visibilité réglementaire. Nous ouvrons un dossier de rappel à l'ordre bienveillant."
+    },
+    {
+      "id": "com-maire-victoire",
+      "role": "Le Maire",
+      "badge": "Allocution",
+      "declencheur": "victory",
+      "texte": "Grâce à notre stratégie municipale rigoureuse — et accessoirement à un T-Rex magnétique, trois chats et un corbeau — la Roue de Mulhouse est sauvée !"
+    }
+  ],
+  "victoire": {
+    "titre": "Mulhouse est sauvée !",
+    "sousTitre": "Les Schnockis battent en retraite vers leur Musée Galactique (les mains vides).",
+    "resume": "Bob, Skunk, Edgar, Coco et Poppy ont protégé l'Hôtel de Ville, la Bibliothèque Grand'Rue, le Musée de l'Impression sur Étoffes et le Tramway !",
+    "citationFinale": "La Conseillère Com confirme qu'un défilé officiel aura lieu dès que l'Adjoint à la Réglementation aura homologué la selle de Bob."
+  }
 }

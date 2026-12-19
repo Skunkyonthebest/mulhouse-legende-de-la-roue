@@ -59,6 +59,31 @@ export function createVfxManager(scene, eventBus) {
     magTimer = magDuration;
   });
 
+  const fireworkColors = [0xffd24d, 0xff5964, 0x4de1ff];
+  const fireworks = fireworkColors.map((hex, i) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(ringGeo, mat);
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, mat, timer: 0, delay: i * 0.45, active: false };
+  });
+
+  const unsubVictory = eventBus.on(EVENTS.GAME_VICTORY, () => {
+    fireworks.forEach((fw, i) => {
+      fw.active = true;
+      fw.timer = 1.6 + i * 0.45;
+      fw.mesh.position.set((i - 1) * 14, 26 + i * 4, -8);
+      fw.mesh.scale.set(0.5, 0.5, 1);
+      fw.mesh.visible = true;
+    });
+  });
+
   function update(dt) {
     if (slamTimer > 0) {
       slamTimer = Math.max(0, slamTimer - dt);
@@ -77,6 +102,20 @@ export function createVfxManager(scene, eventBus) {
       magMat.opacity = (1 - t) * 0.8;
       if (magTimer === 0) magRing.visible = false;
     }
+
+    for (const fw of fireworks) {
+      if (!fw.active) continue;
+      fw.timer = Math.max(0, fw.timer - dt);
+      const t = Math.min(1, Math.max(0, 1 - fw.timer / 1.4));
+      const s = 0.8 + t * 11.5;
+      fw.mesh.scale.set(s, s, 1);
+      fw.mesh.rotation.y += dt * 1.8;
+      fw.mat.opacity = Math.sin(t * Math.PI) * 0.85;
+      if (fw.timer === 0) {
+        fw.active = false;
+        fw.mesh.visible = false;
+      }
+    }
   }
 
   return {
@@ -84,7 +123,12 @@ export function createVfxManager(scene, eventBus) {
     dispose() {
       unsubSlam();
       unsubWall();
+      unsubVictory();
       scene.remove(slamRing, magRing);
+      for (const fw of fireworks) {
+        scene.remove(fw.mesh);
+        fw.mat.dispose();
+      }
       ringGeo.dispose();
       ringMat.dispose();
       magGeo.dispose();

@@ -42,6 +42,9 @@ export const EVENTS = Object.freeze({
   ALLY_POPPY_CHARGE: 'ally:poppy-charge',
   CARNET_UNLOCK: 'carnet:unlock',
   CARNET_TOGGLE: 'carnet:toggle',
+  // Goal 4 : Satire politique & Victoire patrimoniale
+  SATIRE_COMMUNIQUE: 'satire:communique',
+  GAME_VICTORY: 'game:victory',
 });
 
 /**

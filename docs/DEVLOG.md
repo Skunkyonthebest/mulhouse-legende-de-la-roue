@@ -27,3 +27,15 @@
 - Fichiers touchés : `src/contracts.js`, `src/player/inputManager.js`, `src/entities/rooftopAllies.js`, `src/entities/schnockisManager.js`, `src/audio/soundEngine.js`, `src/ui/carnetModal.js`, `src/ui/hud.js`, `src/ui/styles.css`, `src/main.js`.
 - Vérification live navigateur : `npm run build` OK, zéro erreur console, modale Carnet (7 fiches issues de `patrimoine.json` + suivi Coco & Poppy) testée en ouverture/fermeture.
 - Prochain point d'attention : préparer le Goal 4 (satire politique complète avec dialogues/communiqués fictifs, écran de victoire patrimoniale et polish final).
+
+## 2026-12-19 — Déploiement GitHub & GitHub Pages
+- Création du dépôt public `Skunkyonthebest/mulhouse-legende-de-la-roue`, passage de `vite.config.js` en `base: './'`, push du code source sur `main` et du bundle statique sur `gh-pages`.
+- Fichiers touchés : `vite.config.js`, `docs/DEVLOG.md` + dépôt GitHub (`main` et `gh-pages`).
+- Déploiement GitHub Pages activé sur `https://skunkyonthebest.github.io/mulhouse-legende-de-la-roue/` (jouable PC & téléphone portable).
+- Prochain point d'attention : recueillir les retours de test sur PC et téléphone avant de lancer le Goal 4 (satire politique & polish final).
+
+## 2026-12-19 — Goal 4 : Satire politique complète, Victoire patrimoniale & Polish final
+- Ajout des communiqués satiriques des 4 politiciens 100 % fictifs (Maire, Adjoint à la Réglementation, Conseillère Com, Ministre) lus depuis `src/data/patrimoine.json`, boussole d'objectif en temps réel dans le HUD (`Cap : ... (XX m)`), feu d'artifice crépusculaire, fanfare de victoire Web Audio et modale de victoire non-bloquante (`4/4` sauvés).
+- Fichiers touchés : `src/data/patrimoine.json`, `src/contracts.js`, `src/entities/schnockisManager.js`, `src/entities/vfxManager.js`, `src/audio/soundEngine.js`, `src/ui/satireFeed.js`, `src/ui/victoryModal.js`, `src/ui/hud.js`, `src/ui/styles.css`, `src/main.js`.
+- Vérification live navigateur : `npm run build` OK (24 modules), zéro erreur console, boussole et communiqué de crise validés visuellement, puis redéploiement complet sur GitHub (`main` + `gh-pages`).
+- Prochain point d'attention : tester l'ensemble des 4 Goals sur PC et téléphone portable via GitHub Pages pour les prochains ajustements ou épisodes de la série vidéo.

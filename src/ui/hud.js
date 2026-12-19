@@ -21,6 +21,7 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
       <div class="hud-game-title">Mulhouse : La Légende de la Roue</div>
       <div class="hud-monument-name" id="hud-monument-name">Place de la Réunion</div>
       <div class="hud-monument-sub" id="hud-monument-sub">Cœur historique & Fontaine du Hallebardier</div>
+      <div class="hud-compass" id="hud-compass">Objectif : Pylônes — Hôtel de Ville</div>
     </div>
 
     <div class="hud-top-right">
@@ -58,6 +59,7 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
 
   const monumentNameEl = rootElement.querySelector('#hud-monument-name');
   const monumentSubEl = rootElement.querySelector('#hud-monument-sub');
+  const compassEl = rootElement.querySelector('#hud-compass');
   const missionPillEl = rootElement.querySelector('#hud-mission-pill');
   const statePillEl = rootElement.querySelector('#hud-state-pill');
   const carnetBtnEl = rootElement.querySelector('#hud-carnet-btn');
@@ -166,10 +168,24 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
   return {
     toggleDebug,
 
-    update(dt, snapshot, input) {
+    update(dt, snapshot, input, nextObjectiveInfo = null) {
       if (dt > 0) {
         const instantFps = 1 / dt;
         fpsSmooth += (instantFps - fpsSmooth) * 0.1;
+      }
+
+      if (nextObjectiveInfo && nextObjectiveInfo.position) {
+        const d = Math.round(
+          Math.hypot(
+            nextObjectiveInfo.position.x - snapshot.position.x,
+            nextObjectiveInfo.position.z - snapshot.position.z
+          )
+        );
+        compassEl.textContent = `Cap : ${nextObjectiveInfo.label} (${d} m)`;
+        compassEl.classList.remove('done');
+      } else {
+        compassEl.textContent = 'Mulhouse est sauvée ! Exploration libre';
+        compassEl.classList.add('done');
       }
 
       // Pastille d'état physique

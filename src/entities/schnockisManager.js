@@ -167,6 +167,12 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       totalCount: TOTAL_OBJECTIVES,
     });
     emitProgress();
+    if (savedObjectives.size >= TOTAL_OBJECTIVES) {
+      eventBus.emit(EVENTS.GAME_VICTORY, {
+        savedCount: savedObjectives.size,
+        totalCount: TOTAL_OBJECTIVES,
+      });
+    }
   }
 
   // =========================================================================
@@ -568,6 +574,26 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     return null;
   }
 
+  function getNextObjectiveInfo() {
+    const activePylon = pylons.find((p) => p.active);
+    if (activePylon) {
+      return { label: 'Pylônes — Hôtel de Ville', position: activePylon.position };
+    }
+    const activeBubble = bubbles.find((b) => b.active);
+    if (activeBubble) {
+      const meta = monumentMap.get(activeBubble.monumentId);
+      return {
+        label: `Bulles — ${meta?.nom ?? activeBubble.monumentId}`,
+        position: activeBubble.position,
+      };
+    }
+    const activeSaucer = miniSaucers.find((s) => s.active);
+    if (activeSaucer) {
+      return { label: 'Mini-soucoupes — Tramway', position: activeSaucer.position };
+    }
+    return null;
+  }
+
   return {
     root,
     getAerialTargets,
@@ -575,6 +601,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     destroyNearestPylon,
     scatterSoldiersNear,
     getNextObjectivePosition,
+    getNextObjectiveInfo,
     emitProgress,
     update,
     dispose() {

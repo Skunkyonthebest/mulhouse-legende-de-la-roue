@@ -118,6 +118,17 @@ export function createSoundEngine(eventBus) {
     eventBus.on(EVENTS.CARNET_UNLOCK, () => {
       playTone({ type: 'sine', freqStart: 523, freqEnd: 784, duration: 0.16, gainPeak: 0.09 });
     }),
+    eventBus.on(EVENTS.SATIRE_COMMUNIQUE, () => {
+      playTone({ type: 'sine', freqStart: 880, freqEnd: 660, duration: 0.08, gainPeak: 0.05 });
+    }),
+    eventBus.on(EVENTS.GAME_VICTORY, () => {
+      const notes = [523, 659, 784, 1046];
+      notes.forEach((freq, idx) => {
+        setTimeout(() => {
+          playTone({ type: 'triangle', freqStart: freq, freqEnd: freq * 1.02, duration: 0.28, gainPeak: 0.15 });
+        }, idx * 140);
+      });
+    }),
     eventBus.on(EVENTS.AUDIO_TOGGLE_MUTE, () => {
       muted = !muted;
     }),
