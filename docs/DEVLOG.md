@@ -1,0 +1,29 @@
+## 2026-12-19 — Initialisation & Spécification (Grill Me)
+- Création du brief créatif, des 4 règles Antigravity, du workflow Grill Me et de la spécification technique complète (PC + Mobile tactile).
+- Fichiers créés : `docs/PITCH.md`, `docs/DEVLOG.md`, `.agent/rules/01..04`, `.agent/workflows/grill-me.md`, `SPEC.md`.
+- Décisions clés : clavier/souris + contrôles tactiles mobiles, `WALL_CLING` automatique avec *auto-mantle*, blockout complet des 6 monuments dès le Goal 1, silhouette articulée Bob+Skunk, Web Audio procédural.
+- Prochain point d'attention : valider `SPEC.md` avec l'utilisateur avant d'initialiser Vite/Three.js et de lancer l'implémentation du Goal 1.
+
+## 2026-12-19 — Goal 1 : Centre de Mulhouse & Mouvements de Bob (PC + Mobile)
+- Implémentation complète du Goal 1 en Vite + Three.js : Mulhouse au crépuscule (~220×220 m, 6 monuments + tramway, lampadaires/arbres en `InstancedMesh`), physique maison (`GROUND/AIR/WALL_CLING`, saut chargé, *auto-mantle*, gravité asymétrique, *slam*), Bob + Skunk articulés, VFX, audio Web Audio procédural et HUD français avec contrôles tactiles mobiles.
+- Fichiers touchés : `package.json`, `vite.config.js`, `index.html`, `src/contracts.js`, `src/data/patrimoine.json`, `src/world/*`, `src/player/*`, `src/entities/*`, `src/audio/soundEngine.js`, `src/ui/*`, `src/main.js`.
+- Vérification live navigateur : `npm run build` OK, rendu 3D et déplacements validés, toit de l'Hôtel de Ville symétrisé, favicon SVG ajouté et bouton `F3` rendu cliquable sur PC/mobile.
+- Prochain point d'attention : lancer le Goal 2 (Edgar le corbeau + les Schnockis et leurs 3 méthodes d'enlèvement) en mode Swarm sur les dossiers isolés.
+
+## 2026-12-19 — Goal 2 : Edgar le Corbeau & Les Schnockis (3 méthodes d'enlèvement)
+- Ajout d'Edgar (vol orbital + piqué éclair via `E` / clic gauche / bouton tactile `Edgar`) et des 3 chefs Schnockis : Amiral Ciboulo (soucoupe mère + rayon tracteur + 3 pylônes-boucliers à l'Hôtel de Ville), Général Akak (fantassins + bulles de lévitation à la Bibliothèque & au Musée) et Commandant Klepto (3 mini-soucoupes à grappins sur le Tramway).
+- Fichiers touchés : `src/contracts.js`, `src/player/inputManager.js`, `src/entities/edgarCompanion.js`, `src/entities/schnockisManager.js`, `src/audio/soundEngine.js`, `src/ui/hud.js`, `src/ui/touchControls.js`, `src/ui/styles.css`, `src/main.js`.
+- Vérification live navigateur : zéro erreur console/404, toit symétrique de l'Hôtel de Ville validé, soucoupe/rayon/pylônes et Edgar visibles, piqué `E`, compteur `Patrimoine : X / 4`, carte culturelle Schnocki + historique et overlay `F3` opérationnels.
+- Prochain point d'attention : préparer le Goal 3 (alliées Coco & Poppy sur les toits + Carnet de Mulhouse complet consultable à tout moment).
+
+## 2026-12-19 — Ajustement Game Feel : Super Saut de Bob (~50 m)
+- Réglage de la physique de saut de Bob pour atteindre ~50 m de hauteur sur un saut chargé complet (`JUMP_MAX_VELOCITY = 51.5`), ~10 m sur appui court, saut mural et piqué lourd (*slam* à `-56 m/s`) renforcés.
+- Fichiers touchés : `src/player/bobController.js`.
+- Vérification : `npm run build` OK (rechargement à chaud actif sur Vite).
+- Prochain point d'attention : tester en jeu le survol de la Place de la Réunion et du Temple Saint-Étienne avant d'enchaîner sur le Goal 3.
+
+## 2026-12-19 — Goal 3 : Alliées sur les toits (Coco & Poppy) & Carnet de Mulhouse
+- Création de Coco (toit Est : parkour, leurre/dispersion des fantassins et faisceau guide doré vers le prochain objectif) et Poppy (corniche Hôtel de Ville : posture méfiante puis charge dévastatrice pulvérisant un pylône-bouclier), plus le Carnet de Mulhouse consultable à tout moment (`Carnet (X/7)` ou `Tab`/`B`).
+- Fichiers touchés : `src/contracts.js`, `src/player/inputManager.js`, `src/entities/rooftopAllies.js`, `src/entities/schnockisManager.js`, `src/audio/soundEngine.js`, `src/ui/carnetModal.js`, `src/ui/hud.js`, `src/ui/styles.css`, `src/main.js`.
+- Vérification live navigateur : `npm run build` OK, zéro erreur console, modale Carnet (7 fiches issues de `patrimoine.json` + suivi Coco & Poppy) testée en ouverture/fermeture.
+- Prochain point d'attention : préparer le Goal 4 (satire politique complète avec dialogues/communiqués fictifs, écran de victoire patrimoniale et polish final).

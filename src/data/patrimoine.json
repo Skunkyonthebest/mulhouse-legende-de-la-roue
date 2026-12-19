@@ -1,0 +1,65 @@
+{
+  "ville": "Mulhouse",
+  "sousTitre": "La Légende de la Roue",
+  "monuments": [
+    {
+      "id": "place-reunion",
+      "nom": "Place de la Réunion",
+      "sousTitre": "Cœur historique & Fontaine du Hallebardier",
+      "interpretationSchnocki": "Arène cérémonielle terrestre où les humains vénèrent un petit soldat de pierre brandissant un bâton anti-soucoupe.",
+      "ficheHistorique": "Cœur battant du vieux Mulhouse, la Place de la Réunion doit son nom à la réunion de la République de Mulhouse à la France en 1798. Sa fontaine est surmontée d'un hallebardier, gardien symbolique de la cité."
+    },
+    {
+      "id": "hotel-de-ville",
+      "nom": "Hôtel de Ville",
+      "sousTitre": "Renaissance rhénane & Blason de la Roue",
+      "interpretationSchnocki": "Palais peint en trompe-l'œil abritant la Grande Roue Cosmique : l'Amiral Ciboulo est persuadé qu'elle alimente toute la planète.",
+      "ficheHistorique": "Construit en 1552 dans le style Renaissance rhénane, l'Hôtel de Ville de Mulhouse est célèbre pour ses fresques en trompe-l'œil, son double escalier couvert et les armoiries de la ville : la roue de moulin rouge à huit pales."
+    },
+    {
+      "id": "temple-saint-etienne",
+      "nom": "Temple Saint-Étienne",
+      "sousTitre": "Flèche néo-gothique — Perchoir d'Edgar",
+      "interpretationSchnocki": "Antenne intergalactique géante en grès sculpté, défendue par un corbeau noir visiblement insensible aux rayons lasers.",
+      "ficheHistorique": "Édifié entre 1859 et 1866 en style néo-gothique, le Temple Saint-Étienne culmine à 97 mètres, ce qui en fait le plus haut édifice protestant de France. Il conserve de remarquables vitraux du XIVe siècle."
+    },
+    {
+      "id": "tour-europe",
+      "nom": "Tour de l'Europe",
+      "sousTitre": "Repère prismatique & Panorama",
+      "interpretationSchnocki": "Phare triangulaire destiné à guider les touristes spatiaux vers les meilleures bretzels du secteur galactique.",
+      "ficheHistorique": "Inaugurée en 1972 par l'architecte François Spoerry, la Tour de l'Europe s'élève à environ 100 mètres. Sa silhouette à trois branches symbolise la rencontre entre la France, l'Allemagne et la Suisse."
+    },
+    {
+      "id": "bibliotheque-grand-rue",
+      "nom": "Bibliothèque Grand'Rue",
+      "sousTitre": "Trésors imprimés & Manuscrits",
+      "interpretationSchnocki": "Réservoir de parallélépipèdes en papier compressé contenant, selon le Général Akak, le secret de la gravité terrestre.",
+      "ficheHistorique": "Installée dans l'ancien hôtel de la Société Industrielle de Mulhouse, la Bibliothèque Grand'Rue abrite un fonds patrimonial exceptionnel mêlant ouvrages anciens, gravures et archives de l'histoire alsacienne."
+    },
+    {
+      "id": "musee-etoffes",
+      "nom": "Musée de l'Impression sur Étoffes",
+      "sousTitre": "Capitale historique du textile",
+      "interpretationSchnocki": "Entrepôt d'armures souples à fleurs multicolores : les Schnockis rêvent d'en faire des capes réglementaires.",
+      "ficheHistorique": "Fondé en 1857, le Musée de l'Impression sur Étoffes conserve l'une des plus importantes collections textiles au monde, témoignant de l'âge d'or des indiennes et des manufactures mulhousiennes."
+    },
+    {
+      "id": "tramway-mulhouse",
+      "nom": "Tramway de Mulhouse",
+      "sousTitre": "Ligne du centre-ville",
+      "interpretationSchnocki": "Chenille mécanique jaune et rouge sur rails métalliques que le Commandant Klepto tente d'emporter au grappin.",
+      "ficheHistorique": "Inauguré en 2006 et habillé de couleurs vives signées Peret, le tramway de Mulhouse traverse le cœur de ville et relie les grands quartiers culturels et industriels de l'agglomération."
+    }
+  ],
+  "flashInfo": [
+    "FLASH INFO — Le Maire annonce la création d'un « Numéro Vert Anti-Soucoupes » ouvert de 14h à 14h30 les jeudis impairs.",
+    "FLASH INFO — L'Adjoint à la Réglementation rappelle qu'un T-Rex de 3,5 m sur les façades reste soumis au règlement de copropriété.",
+    "FLASH INFO — La Conseillère Com salue « un rayonnement galactique inédit pour l'attractivité de Mulhouse ».",
+    "FLASH INFO — Le Ministre des Affaires Imprévues juge la situation « sous contrôle, à quelques soucoupes près ».",
+    "FLASH INFO — Place de la Réunion : des témoins signalent un chat gris à lunettes d'aviateur pilotant un dinosaure rouge.",
+    "FLASH INFO — Les Schnockis exigeraient la recette officielle de la tarte flambée avant toute négociation.",
+    "FLASH INFO — L'Adjoint à la Réglementation verbalise une mini-soucoupe pour « stationnement gênant sur voie de tramway ».",
+    "FLASH INFO — Temple Saint-Étienne : un corbeau local aurait déjà percé trois bulles de lévitation en moins d'une minute."
+  ]
+}
