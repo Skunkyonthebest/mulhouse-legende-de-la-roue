@@ -22,8 +22,11 @@ function clamp(v, min, max) {
 }
 
 function lerpAngle(current, target, t) {
-  let diff = ((target - current + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-  return current + diff * clamp(t, 0, 1);
+  const diff = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+  return Math.atan2(
+    Math.sin(current + diff * clamp(t, 0, 1)),
+    Math.cos(current + diff * clamp(t, 0, 1))
+  );
 }
 
 /**
@@ -47,6 +50,7 @@ export function createCatController({ colliders, eventBus }) {
   const dashDir = { x: 0, y: 0, z: 0 };
   let visionCooldown = 0;
   let poppyChargeTime = 0;
+  let externalTurnTimer = 0;
 
   const pos = snapshot.position;
   const vel = snapshot.velocity;
@@ -314,6 +318,7 @@ export function createCatController({ colliders, eventBus }) {
     if (switchCooldown > 0) switchCooldown = Math.max(0, switchCooldown - dt);
     if (dashCooldown > 0) dashCooldown = Math.max(0, dashCooldown - dt);
     if (visionCooldown > 0) visionCooldown = Math.max(0, visionCooldown - dt);
+    if (externalTurnTimer > 0) externalTurnTimer = Math.max(0, externalTurnTimer - dt);
     if (snapshot.switchBounceTimer > 0) {
       snapshot.switchBounceTimer = Math.max(0, snapshot.switchBounceTimer - dt);
     }
@@ -374,6 +379,7 @@ export function createCatController({ colliders, eventBus }) {
         vel.x = wallNormal.x * profile.wallJumpPush;
         vel.z = wallNormal.z * profile.wallJumpPush;
         snapshot.heading = Math.atan2(wallNormal.x, wallNormal.z);
+        externalTurnTimer = 0.45;
         snapshot.state = PLAYER_STATES.AIR;
         activeWall = null;
         wallDetachTimer = WALL_DETACH_COOLDOWN;
@@ -531,19 +537,9 @@ export function createCatController({ colliders, eventBus }) {
           const targetHeading = Math.atan2(wishDirX, wishDirZ);
           snapshot.heading = lerpAngle(snapshot.heading, targetHeading, 13 * dt);
         }
-      } else {
-        // Style Tank : Q/D ou déplacement alignent immédiatement le corps du chat sur le regard caméra.
-        // À l'arrêt, si la souris pivote au-delà de ~30°, le corps suit en douceur pour éviter un cou tordu.
-        const angleDiff = Math.abs(
-          ((yaw - snapshot.heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI
-        );
-        if (input.moveX !== 0) {
-          snapshot.heading = lerpAngle(snapshot.heading, yaw, 24 * dt);
-        } else if (wishMag > 0.08) {
-          snapshot.heading = lerpAngle(snapshot.heading, yaw, 14 * dt);
-        } else if (angleDiff > 0.52) {
-          snapshot.heading = lerpAngle(snapshot.heading, yaw, 8 * dt);
-        }
+      } else if (externalTurnTimer <= 0) {
+        // Style Tank + souris libre : le corps du chat reste toujours verrouillé sur le regard (aucune zone morte)
+        snapshot.heading = lerpAngle(snapshot.heading, yaw, 24 * dt);
       }
     }
 

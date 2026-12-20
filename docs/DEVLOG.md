@@ -51,3 +51,9 @@
 - Contrôles verrouillés selon les choix joueur : souris libre sans clic ni Pointer Lock (correction du faux positif `isTouchMode` sur PC tactiles), `Q/D` en style Tank faisant pivoter le chat et la caméra derrière lui, regard vertical non inversé jusqu'à `+81°` quasi-vertical sans plonger dans le sol, tête du chat en ordre `YXZ` avec compensation d'escalade.
 - Fichiers touchés : `src/player/cameraController.js` (créé), `src/player/catCamera.js` (supprimé), `src/player/inputManager.js`, `src/player/catController.js`, `src/entities/catSquad.js`, `src/world/mulhouseWorld.js`, `src/ui/hud.js`, `src/main.js`, `docs/DEVLOG.md`.
 - Prochain point d'attention : validation du build et test live dans le navigateur (souris libre haut/bas/gauche/droite, rotation `Q/D`, avancée `Z/S`, zéro erreur console).
+
+## 2026-12-20 — Correctif suivi caméra lors des demi-tours (PC & Mobile)
+- Correction du bug de modulo négatif JS dans `lerpAngle`/`wrapAngle` (remplacé par `Math.atan2(sin, cos)`) qui cassait la synchronisation au-delà d'un tour complet, et suppression de la zone morte de 30° sur PC.
+- Ajout d'un suivi automatique de `snapshot.heading` dans `cameraController.js` (saut mural 180°, escalade, demi-tour au joystick mobile) avec `externalTurnTimer` dans `catController.js` pour ne jamais contrecarrer le retournement.
+- Fichiers touchés : `src/player/cameraController.js`, `src/player/catController.js`, `src/entities/catSquad.js`, `docs/DEVLOG.md`.
+- Déploiement immédiat sur `main` et `gh-pages` après validation `npm run build`.

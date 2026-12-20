@@ -9,13 +9,24 @@ const UP_LOOK_MIN_HORIZ_BACK = 1.25;
 const MIN_COLLISION_DISTANCE = 0.95;
 const OBSTACLE_OFFSET = 0.35;
 
-const MOUSE_SENSITIVITY_PC = 0.0032;
+const MOUSE_SENSITIVITY_PC = 0.0042;
 const TOUCH_SENSITIVITY = 0.0058;
 const ARROW_LOOK_SPEED = 2.2; // rad/s
-export const TANK_TURN_SPEED = 2.55; // rad/s pour Q / D (style Tank)
+export const TANK_TURN_SPEED = 2.65; // rad/s pour Q / D (style Tank)
+const MOBILE_TURN_FOLLOW_SPEED = 2.1; // rad/s sur joystick gauche mobile
+const HEADING_AUTO_FOLLOW_SPEED = 6.5; // rad/s quand le chat se retourne (saut mural, demi-tour mobile, etc.)
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
+}
+
+function wrapAngle(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+function lerpAngle(current, target, t) {
+  const diff = wrapAngle(target - current);
+  return wrapAngle(current + diff * clamp(t, 0, 1));
 }
 
 /**
@@ -23,6 +34,8 @@ function clamp(v, min, max) {
  * - Convention unifiée avec le modèle du chat : forwardXZ = (sin(yaw), cos(yaw)), yaw initial = Math.PI (-Z).
  * - Mode Tank (Q/D) : fait pivoter le chat ET la caméra derrière lui (hors escalade murale).
  * - Souris libre (sans clic ni Pointer Lock) + Flèches + Tactile : ajuste yaw et pitch librement.
+ * - Suivi automatique du demi-tour : dès que le chat se retourne (saut mural, joystick mobile, etc.),
+ *   la caméra se replace automatiquement derrière son regard.
  * - Axe vertical non inversé, quasi à la verticale (+81°) sans jamais plonger dans le sol ni clipper le chat.
  * - Spring Arm anti-collision uniquement contre les bâtiments (jamais contre le sol).
  */
@@ -32,6 +45,8 @@ export function createCameraController(camera, eventBus, collisionMeshes = []) {
   let currentDist = NOMINAL_DISTANCE;
   let smoothedPivotY = CAT_DIMENSIONS.headPivotHeight;
   let shakeIntensity = 0;
+  let manualLookCooldown = 0;
+  let lastHeading = Math.PI;
 
   const pivotOrigin = new THREE.Vector3(0, CAT_DIMENSIONS.headPivotHeight, 14);
   const forwardDir = new THREE.Vector3(0, 0, -1);
@@ -58,24 +73,39 @@ export function createCameraController(camera, eventBus, collisionMeshes = []) {
    * pour supprimer tout décalage d'une frame entre la caméra, le contrôleur et la tête du chat.
    */
   function updateAngles(dt, input, playerState) {
-    // 1. Rotation Tank par Q/D (hors escalade murale où Q/D servent à longer la façade)
+    if (manualLookCooldown > 0) {
+      manualLookCooldown = Math.max(0, manualLookCooldown - dt);
+    }
+
+    // 1. Rotation Tank par Q/D sur PC (hors escalade murale où Q/D longent la façade)
     const isWall = playerState === PLAYER_STATES.WALL_CLING;
     if (!isWall && !input.isTouchMode && input.moveX !== 0) {
-      yaw -= input.moveX * TANK_TURN_SPEED * dt;
+      yaw = wrapAngle(yaw - input.moveX * TANK_TURN_SPEED * dt);
     }
 
-    // 2. Souris libre (ou glisser tactile) : axe vertical non inversé
+    // 2. Sur mobile, l'inclinaison gauche/droite du joystick aide la caméra à tourner avec le chat
+    if (!isWall && input.isTouchMode && Math.abs(input.moveX) > 0.15 && input.lookDeltaX === 0) {
+      yaw = wrapAngle(yaw - input.moveX * MOBILE_TURN_FOLLOW_SPEED * dt);
+    }
+
+    // 3. Souris libre (ou glisser tactile) : axe vertical non inversé
     const sens = input.isTouchMode ? TOUCH_SENSITIVITY : MOUSE_SENSITIVITY_PC;
     if (input.lookDeltaX !== 0 || input.lookDeltaY !== 0) {
-      yaw -= input.lookDeltaX * sens;
+      yaw = wrapAngle(yaw - input.lookDeltaX * sens);
       // Souris vers le haut (lookDeltaY < 0) => pitch augmente => regarde vers le ciel
       pitch = clamp(pitch - input.lookDeltaY * sens, PITCH_MIN, PITCH_MAX);
+      if (input.lookDeltaX !== 0) {
+        manualLookCooldown = input.isTouchMode ? 0.35 : 0.12;
+      }
     }
 
-    // 3. Flèches directionnelles (complément clavier fluide)
+    // 4. Flèches directionnelles (complément clavier fluide)
     if (input.arrowLookX !== 0 || input.arrowLookY !== 0) {
-      yaw -= input.arrowLookX * ARROW_LOOK_SPEED * dt;
+      yaw = wrapAngle(yaw - input.arrowLookX * ARROW_LOOK_SPEED * dt);
       pitch = clamp(pitch + input.arrowLookY * ARROW_LOOK_SPEED * dt, PITCH_MIN, PITCH_MAX);
+      if (input.arrowLookX !== 0) {
+        manualLookCooldown = 0.12;
+      }
     }
 
     computeForwardDir();
@@ -83,8 +113,21 @@ export function createCameraController(camera, eventBus, collisionMeshes = []) {
 
   /**
    * Phase 2 (après catController.update) : place la caméra derrière le chat et vise exactement (yaw, pitch).
+   * Suit automatiquement le regard du chat dès qu'il se retourne (saut mural, demi-tour, etc.).
    */
   function updateTransform(dt, playerSnapshot) {
+    // Détecte si le chat s'est retourné (ex. saut mural 180°, escalade, demi-tour joystick mobile)
+    const headingChanged = Math.abs(wrapAngle(playerSnapshot.heading - lastHeading)) > 0.002;
+    const headingDelta = Math.abs(wrapAngle(playerSnapshot.heading - yaw));
+    if (manualLookCooldown <= 0 && (headingChanged || headingDelta > 0.01)) {
+      const followRate =
+        playerSnapshot.state === PLAYER_STATES.WALL_CLING
+          ? HEADING_AUTO_FOLLOW_SPEED * 0.7
+          : HEADING_AUTO_FOLLOW_SPEED;
+      yaw = lerpAngle(yaw, playerSnapshot.heading, followRate * dt);
+    }
+    lastHeading = playerSnapshot.heading;
+
     computeForwardDir();
 
     const p = playerSnapshot.position;

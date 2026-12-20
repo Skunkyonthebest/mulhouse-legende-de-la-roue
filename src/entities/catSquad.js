@@ -6,9 +6,7 @@ function clamp(v, min, max) {
 }
 
 function wrapAngle(a) {
-  let diff = ((a + Math.PI) % (Math.PI * 2)) - Math.PI;
-  if (diff < -Math.PI) diff += Math.PI * 2;
-  return diff;
+  return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
 /**
