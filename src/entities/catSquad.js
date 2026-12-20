@@ -157,6 +157,7 @@ export function createCatSquad(scene) {
     // --- Sous-groupe HEAD pivotant pour suivre le regard de la caméra ---
     const head = new THREE.Group();
     head.name = 'head';
+    head.rotation.order = 'YXZ';
     head.position.set(0, bodyScale[1] * 0.72, bodyScale[2] * 0.68);
     bodyPivot.add(head);
 
@@ -402,16 +403,17 @@ export function createCatSquad(scene) {
       active.scarfTailPivot.rotation.y = Math.sin(animTime * 11) * (0.18 + speedRatio * 0.4);
     }
 
-    // --- Suivi temps réel du regard de la caméra sur le sous-groupe `head` ---
-    // Direction regard caméra dans le plan XZ : forward = (-sin(yaw), -cos(yaw))
-    // L'angle de regard en convention heading (atan2(x, z)) est yaw + PI
-    const cameraLookHeading = cameraAngles.yaw + Math.PI;
-    const relYaw = clamp(wrapAngle(cameraLookHeading - snapshot.heading), -1.05, 1.05);
+    // --- Suivi temps réel du regard de la caméra sur le sous-groupe `head` (ordre YXZ) ---
+    // Convention unifiée : cameraAngles.yaw et snapshot.heading utilisent le même repère (+Z = 0, -Z = PI)
+    const relYaw = clamp(wrapAngle(cameraAngles.yaw - snapshot.heading), -1.05, 1.05);
     // pitch > 0 regarde vers le haut -> en repère local Three.js (+Z devant), rotation.x négatif lève la tête
-    const relPitch = clamp(-cameraAngles.pitch * 0.72, -0.78, 0.62);
+    const rawRelPitch = isWall
+      ? -cameraAngles.pitch * 0.55 - rig.rotation.x * 0.5
+      : -cameraAngles.pitch * 0.82;
+    const relPitch = clamp(rawRelPitch, -1.05, 0.72);
 
-    active.head.rotation.y += (relYaw - active.head.rotation.y) * Math.min(1, dt * 18);
-    active.head.rotation.x += (relPitch - active.head.rotation.x) * Math.min(1, dt * 18);
+    active.head.rotation.y += (relYaw - active.head.rotation.y) * Math.min(1, dt * 20);
+    active.head.rotation.x += (relPitch - active.head.rotation.x) * Math.min(1, dt * 20);
 
     // Lueur statique sous les pattes en WALL_CLING ou pendant charge Poppy
     const targetGlow = isWall || snapshot.isPoppyCharging || snapshot.isDashing ? 2.4 : 0.15;

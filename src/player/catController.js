@@ -327,24 +327,37 @@ export function createCatController({ colliders, eventBus }) {
     }
 
     const profile = getProfile();
-    const { yaw, pitch } = cameraAngles;
+    const { yaw, pitch, forward } = cameraAngles;
 
-    // Direction 3D exacte du regard de la caméra
+    // Direction 3D exacte du regard de la caméra (convention unifiée avec heading : forwardXZ = sin(yaw), cos(yaw))
     const cosPitch = Math.cos(pitch);
-    const lookDir3D = {
-      x: -Math.sin(yaw) * cosPitch,
+    const lookDir3D = forward || {
+      x: Math.sin(yaw) * cosPitch,
       y: Math.sin(pitch),
-      z: -Math.cos(yaw) * cosPitch,
+      z: Math.cos(yaw) * cosPitch,
     };
 
     // Pouvoirs actifs des chats
     handleCatPowers(dt, input, lookDir3D);
 
-    // Direction désirée dans le repère du yaw caméra
+    // Direction désirée :
+    // - PC (style Tank) : Q/D pivotent chat + caméra (géré dans cameraController), Z/S avancent/reculent selon le regard
+    // - Mobile (joystick) : déplacement omnidirectionnel relatif au yaw caméra
     const sinYaw = Math.sin(yaw);
     const cosYaw = Math.cos(yaw);
-    const wishX = input.moveX * cosYaw + input.moveZ * sinYaw;
-    const wishZ = -input.moveX * sinYaw + input.moveZ * cosYaw;
+    let wishX = 0;
+    let wishZ = 0;
+    if (input.isTouchMode) {
+      const forwardInput = -input.moveZ;
+      const rightInput = input.moveX;
+      wishX = forwardInput * sinYaw - rightInput * cosYaw;
+      wishZ = forwardInput * cosYaw + rightInput * sinYaw;
+    } else {
+      const forwardInput = -input.moveZ;
+      const backScale = forwardInput < 0 ? 0.78 : 1.0;
+      wishX = forwardInput * backScale * sinYaw;
+      wishZ = forwardInput * backScale * cosYaw;
+    }
     const wishMag = Math.hypot(wishX, wishZ);
     const wishDirX = wishMag > 0.001 ? wishX / wishMag : 0;
     const wishDirZ = wishMag > 0.001 ? wishZ / wishMag : 0;
@@ -512,9 +525,26 @@ export function createCatController({ colliders, eventBus }) {
     snapshot.speedHorizontal = horizSpeed;
     snapshot.isSprinting = input.sprint && horizSpeed > profile.moveSpeed * 0.9;
 
-    if (wishMag > 0.08 && !snapshot.isSlamming && !snapshot.isDashing) {
-      const targetHeading = Math.atan2(wishDirX, wishDirZ);
-      snapshot.heading = lerpAngle(snapshot.heading, targetHeading, 13 * dt);
+    if (!snapshot.isSlamming && !snapshot.isDashing) {
+      if (input.isTouchMode) {
+        if (wishMag > 0.08) {
+          const targetHeading = Math.atan2(wishDirX, wishDirZ);
+          snapshot.heading = lerpAngle(snapshot.heading, targetHeading, 13 * dt);
+        }
+      } else {
+        // Style Tank : Q/D ou déplacement alignent immédiatement le corps du chat sur le regard caméra.
+        // À l'arrêt, si la souris pivote au-delà de ~30°, le corps suit en douceur pour éviter un cou tordu.
+        const angleDiff = Math.abs(
+          ((yaw - snapshot.heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+        );
+        if (input.moveX !== 0) {
+          snapshot.heading = lerpAngle(snapshot.heading, yaw, 24 * dt);
+        } else if (wishMag > 0.08) {
+          snapshot.heading = lerpAngle(snapshot.heading, yaw, 14 * dt);
+        } else if (angleDiff > 0.52) {
+          snapshot.heading = lerpAngle(snapshot.heading, yaw, 8 * dt);
+        }
+      }
     }
 
     // Intégration position

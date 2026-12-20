@@ -251,7 +251,6 @@ export function createMulhouseWorld(scene, patrimoineData) {
   ground.rotation.x = -Math.PI * 0.5;
   ground.receiveShadow = true;
   root.add(ground);
-  cameraCollisionMeshes.push(ground);
 
   // Esplanade centrale légèrement surélevée visuellement
   const plazaGeo = trackGeo(new THREE.CylinderGeometry(24, 24.5, 0.14, 24));

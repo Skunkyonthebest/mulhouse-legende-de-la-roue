@@ -45,3 +45,9 @@
 - Refonte complète de la caméra (`src/player/catCamera.js`) : `yaw` 360°, `pitch` borné `[-1.2, +1.3] rad`, `lookPivot` tête lissé en Y, Pointer Lock + clic droit maintenu + flèches + tactile, et anti-collision Spring Arm par Raycast contre bâtiments et sol.
 - Fichiers touchés : `docs/PITCH.md`, `.agent/rules/03..04`, `src/data/patrimoine.json`, `src/contracts.js`, `src/world/mulhouseWorld.js`, `src/player/{catProfiles,catController,catCamera,inputManager}.js`, `src/entities/{catSquad,vfxManager,schnockisManager}.js`, `src/audio/soundEngine.js`, `src/ui/*`, `src/main.js`.
 - Vérification live navigateur (`npm run build` OK, zéro erreur console, switch `1/2/3/E`, `Vision Aviateur`, `pitch` haut/bas validés) et redéploiement sur GitHub (`main` + `gh-pages`).
+
+## 2026-12-20 — Refonte caméra unique (`cameraController.js`) & Contrôles Tank + Souris libre
+- Suppression de l'ancienne `catCamera.js` et création d'une source de vérité unique `src/player/cameraController.js` (convention d'angle unifiée avec `heading`, zéro latence d'1 frame, suppression du saut vertical à `pitch = 0`, retrait du sol de `cameraCollisionMeshes`).
+- Contrôles verrouillés selon les choix joueur : souris libre sans clic ni Pointer Lock (correction du faux positif `isTouchMode` sur PC tactiles), `Q/D` en style Tank faisant pivoter le chat et la caméra derrière lui, regard vertical non inversé jusqu'à `+81°` quasi-vertical sans plonger dans le sol, tête du chat en ordre `YXZ` avec compensation d'escalade.
+- Fichiers touchés : `src/player/cameraController.js` (créé), `src/player/catCamera.js` (supprimé), `src/player/inputManager.js`, `src/player/catController.js`, `src/entities/catSquad.js`, `src/world/mulhouseWorld.js`, `src/ui/hud.js`, `src/main.js`, `docs/DEVLOG.md`.
+- Prochain point d'attention : validation du build et test live dans le navigateur (souris libre haut/bas/gauche/droite, rotation `Q/D`, avancée `Z/S`, zéro erreur console).

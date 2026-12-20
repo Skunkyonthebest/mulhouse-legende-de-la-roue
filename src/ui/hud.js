@@ -60,7 +60,7 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
     </div>
 
     <div class="hud-controls-hint" id="hud-controls-hint">
-      <div><kbd>ZQSD</kbd> Déplacer · <kbd>Souris / Clic droit / Flèches</kbd> Regard</div>
+      <div><kbd>Z/S</kbd> Avancer/Reculer · <kbd>Q/D</kbd> Tourner · <kbd>Souris libre / Flèches</kbd> Regard</div>
       <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>E</kbd> Changer de chat · <kbd>F</kbd> / <kbd>Clic gauche</kbd> Pouvoir</div>
       <div><kbd>Espace</kbd> Saut chargé · <kbd>C</kbd> Lâcher mur · <kbd>Tab</kbd> Carnet · <kbd>F3</kbd> Debug</div>
     </div>

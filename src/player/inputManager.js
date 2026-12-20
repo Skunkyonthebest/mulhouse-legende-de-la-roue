@@ -1,8 +1,8 @@
 import { CAT_IDS, createEmptyInputState } from '../contracts.js';
 
 /**
- * Unifie les entrées PC (ZQSD/WASD, Flèches pour la caméra, Pointer Lock,
- * clic droit maintenu en secours, Digit1/2/3 & KeyE pour le switch, KeyF / clic gauche pour pouvoir)
+ * Unifie les entrées PC (ZQSD/WASD en style Tank, souris libre sans clic ni Pointer Lock,
+ * Flèches en complément caméra, Digit1/2/3 & KeyE pour le switch, KeyF / clic gauche pour pouvoir)
  * et Mobile (joystick virtuel + glisser caméra + boutons tactiles).
  */
 export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {}) {
@@ -19,9 +19,10 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
 
   let lookAccumX = 0;
   let lookAccumY = 0;
-  let rightMouseDrag = false;
-  let lastDragX = 0;
-  let lastDragY = 0;
+  let hasLastMouse = false;
+  let lastMouseX = 0;
+  let lastMouseY = 0;
+  let lastTouchTime = -1000;
 
   let leftMousePowerHeld = false;
   let prevJumpHeld = false;
@@ -30,11 +31,13 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
   let keySwitchCatId = null;
   let keySwitchNextQueued = false;
 
+  // Ne pas utiliser `'ontouchstart' in window` qui bloque la souris sur les PC portables tactiles
   const isCoarsePointer =
     typeof window !== 'undefined' &&
     window.matchMedia &&
-    window.matchMedia('(pointer: coarse)').matches;
-  state.isTouchMode = Boolean(isCoarsePointer || 'ontouchstart' in window);
+    window.matchMedia('(pointer: coarse)').matches &&
+    !window.matchMedia('(pointer: fine)').matches;
+  state.isTouchMode = Boolean(isCoarsePointer);
 
   const onKeyDown = (e) => {
     if (e.code === 'F3' || e.key === 'F3') {
@@ -74,50 +77,53 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
   };
 
   const onMouseMove = (e) => {
-    if (document.pointerLockElement === canvas) {
-      lookAccumX += e.movementX || 0;
-      lookAccumY += e.movementY || 0;
-    } else if (rightMouseDrag) {
-      lookAccumX += e.clientX - lastDragX;
-      lookAccumY += e.clientY - lastDragY;
-      lastDragX = e.clientX;
-      lastDragY = e.clientY;
+    // Ignore les mousemove synthétiques émis juste après un contact tactile
+    if (performance.now() - lastTouchTime < 500) return;
+    state.isTouchMode = false;
+
+    if (!hasLastMouse) {
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      hasLastMouse = true;
+      return;
+    }
+
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+
+    // Filtre anti-saut si le curseur sort et revient par un autre bord de la fenêtre
+    if (Math.abs(dx) <= 120 && Math.abs(dy) <= 120) {
+      lookAccumX += dx;
+      lookAccumY += dy;
     }
   };
 
+  const onMouseLeave = () => {
+    hasLastMouse = false;
+  };
+
   const onMouseDown = (e) => {
-    if (state.isTouchMode) return;
+    if (performance.now() - lastTouchTime < 500) return;
+    state.isTouchMode = false;
     if (e.button === 0 && e.target === canvas) {
-      if (document.pointerLockElement !== canvas) {
-        canvas.requestPointerLock?.();
-      } else {
-        leftMousePowerHeld = true;
-      }
-    } else if (e.button === 2 && e.target === canvas) {
-      rightMouseDrag = true;
-      lastDragX = e.clientX;
-      lastDragY = e.clientY;
+      leftMousePowerHeld = true;
     }
   };
 
   const onMouseUp = (e) => {
     if (e.button === 0) leftMousePowerHeld = false;
-    if (e.button === 2) rightMouseDrag = false;
   };
 
   const onContextMenu = (e) => {
     if (e.target === canvas) e.preventDefault();
   };
 
-  const onPointerLockChange = () => {
-    state.isPointerLocked = document.pointerLockElement === canvas;
-    if (!state.isPointerLocked) {
-      leftMousePowerHeld = false;
-    }
-  };
-
   const onFirstTouch = () => {
+    lastTouchTime = performance.now();
     state.isTouchMode = true;
+    hasLastMouse = false;
   };
 
   const onBlur = () => {
@@ -127,16 +133,16 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
     touchJumpHeld = false;
     touchPowerHeld = false;
     leftMousePowerHeld = false;
-    rightMouseDrag = false;
+    hasLastMouse = false;
   };
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseleave', onMouseLeave);
   window.addEventListener('mousedown', onMouseDown);
   window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('contextmenu', onContextMenu);
-  document.addEventListener('pointerlockchange', onPointerLockChange);
   window.addEventListener('touchstart', onFirstTouch, { passive: true });
   window.addEventListener('blur', onBlur);
 
@@ -149,12 +155,6 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       if (keys.has('KeyD')) kbX += 1;
       if (keys.has('KeyW')) kbZ -= 1;
       if (keys.has('KeyS')) kbZ += 1;
-
-      const kbMag = Math.hypot(kbX, kbZ);
-      if (kbMag > 1) {
-        kbX /= kbMag;
-        kbZ /= kbMag;
-      }
 
       const touchMag = Math.hypot(touchMoveX, touchMoveZ);
       if (touchMag > 0.05) {
@@ -247,10 +247,10 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('contextmenu', onContextMenu);
-      document.removeEventListener('pointerlockchange', onPointerLockChange);
       window.removeEventListener('touchstart', onFirstTouch);
       window.removeEventListener('blur', onBlur);
     },

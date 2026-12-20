@@ -6,7 +6,7 @@ import { createTwilightAtmosphere } from './world/skyAndLighting.js';
 import { createMulhouseWorld } from './world/mulhouseWorld.js';
 import { createInputManager } from './player/inputManager.js';
 import { createCatController } from './player/catController.js';
-import { createCatCamera } from './player/catCamera.js';
+import { createCameraController } from './player/cameraController.js';
 import { createCatSquad } from './entities/catSquad.js';
 import { createSchnockisManager } from './entities/schnockisManager.js';
 import { createVfxManager } from './entities/vfxManager.js';
@@ -66,7 +66,7 @@ function bootstrap() {
     colliders: world.colliders,
     eventBus,
   });
-  const catCamera = createCatCamera(camera, eventBus, world.cameraCollisionMeshes);
+  const cameraController = createCameraController(camera, eventBus, world.cameraCollisionMeshes);
 
   hud = createHud({
     rootElement: hudRoot,
@@ -115,7 +115,14 @@ function bootstrap() {
 
     const input = inputManager.poll();
     const isPausedByModal = carnet.isOpen() || victoryModal.isOpen();
-    const cameraAngles = catCamera.getAngles();
+
+    // 1. Mise à jour des angles caméra (Tank Q/D + souris libre + flèches) AVANT le contrôleur (zéro latence)
+    if (!isPausedByModal) {
+      cameraController.updateAngles(dt, input, catController.snapshot.state);
+    }
+    const cameraAngles = cameraController.getAngles();
+
+    // 2. Déplacement & physique du chat alignés sur les angles de la frame courante
     const snapshot = isPausedByModal
       ? catController.snapshot
       : catController.update(dt, input, cameraAngles);
@@ -135,12 +142,9 @@ function bootstrap() {
       });
     }
 
-    // Mise à jour de la caméra regard + Spring Arm, puis suivi de la tête du chat
-    if (!isPausedByModal) {
-      catCamera.update(dt, snapshot, input);
-    }
-    const updatedAngles = catCamera.getAngles();
-    catSquad.update(dt, snapshot, updatedAngles);
+    // 3. Positionnement caméra (Spring Arm bâtiments + visée exacte) & suivi tête du chat
+    cameraController.updateTransform(dt, snapshot);
+    catSquad.update(dt, snapshot, cameraAngles);
     schnockis.update(dt, snapshot);
     vfxManager.update(dt);
     hud.update(
@@ -148,7 +152,7 @@ function bootstrap() {
       snapshot,
       input,
       schnockis.getNextObjectiveInfo(),
-      updatedAngles
+      cameraAngles
     );
 
     renderer.render(scene, camera);
@@ -161,7 +165,7 @@ function bootstrap() {
     cancelAnimationFrame(rafId);
     window.removeEventListener('resize', onResize);
     inputManager.dispose();
-    catCamera.dispose();
+    cameraController.dispose();
     catSquad.dispose();
     schnockis.dispose();
     vfxManager.dispose();
