@@ -538,8 +538,8 @@ export function createCatController({ colliders, eventBus }) {
           snapshot.heading = lerpAngle(snapshot.heading, targetHeading, 13 * dt);
         }
       } else if (externalTurnTimer <= 0) {
-        // Style Tank + souris libre : le corps du chat reste toujours verrouillé sur le regard (aucune zone morte)
-        snapshot.heading = lerpAngle(snapshot.heading, yaw, 24 * dt);
+        // Style Tank + souris libre : le corps du chat suit le regard avec une souplesse fluide accordée à la caméra
+        snapshot.heading = lerpAngle(snapshot.heading, yaw, 1 - Math.exp(-13 * dt));
       }
     }
 

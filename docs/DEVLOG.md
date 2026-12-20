@@ -57,3 +57,9 @@
 - Ajout d'un suivi automatique de `snapshot.heading` dans `cameraController.js` (saut mural 180°, escalade, demi-tour au joystick mobile) avec `externalTurnTimer` dans `catController.js` pour ne jamais contrecarrer le retournement.
 - Fichiers touchés : `src/player/cameraController.js`, `src/player/catController.js`, `src/entities/catSquad.js`, `docs/DEVLOG.md`.
 - Déploiement immédiat sur `main` et `gh-pages` après validation `npm run build`.
+
+## 2026-12-20 — Caméra fluide façon Spider-Man 2 (PS2) & Repérage spatial
+- Adoucissement complet de `cameraController.js` : sensibilité souris libre divisée par ~2,6 (`0.0016 rad/px`), double étage cible → courant amorti exponentiellement (`yaw`, `pitch`), rotation `Q/D` ralentie à ~`90°/s` avec inertie douce, et pivot 3D élastique (`XZ` + `Y`).
+- Amélioration du repérage spatial dans Mulhouse : distance nominale portée à `5,5 m`, léger dézoom + FOV dynamique (`62° → 71°`) en sprint, saut, dash et escalade de façade (`+1,15 m` pour voir façade + toit), sans touche de recentrage supplémentaire.
+- Fichiers touchés : `src/player/cameraController.js`, `src/player/catController.js`, `docs/DEVLOG.md`.
+- Validation build + navigateur et redéploiement `main` + `gh-pages`.
