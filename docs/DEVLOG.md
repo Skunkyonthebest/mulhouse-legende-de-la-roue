@@ -39,3 +39,9 @@
 - Fichiers touchés : `src/data/patrimoine.json`, `src/contracts.js`, `src/entities/schnockisManager.js`, `src/entities/vfxManager.js`, `src/audio/soundEngine.js`, `src/ui/satireFeed.js`, `src/ui/victoryModal.js`, `src/ui/hud.js`, `src/ui/styles.css`, `src/main.js`.
 - Vérification live navigateur : `npm run build` OK (24 modules), zéro erreur console, boussole et communiqué de crise validés visuellement, puis redéploiement complet sur GitHub (`main` + `gh-pages`).
 - Prochain point d'attention : tester l'ensemble des 4 Goals sur PC et téléphone portable via GitHub Pages pour les prochains ajustements ou épisodes de la série vidéo.
+
+## 2026-12-20 — Refonte majeure : Trio de 3 chats jouables (Skunk, Coco, Poppy) & Caméra regard Spring Arm
+- Suppression définitive de Bob (T-Rex) et Edgar (corbeau) dans la doc, les règles, les données et le code (`0` référence résiduelle), et création de 3 chats procéduraux distincts (~0,85-1,0 m) avec suivi temps réel du regard (`head`), switch libre (`1/2/3/E` + mobile, cooldown 0,25 s, étincelles + squash & stretch) et pouvoirs uniques (`CAT_PROFILES`).
+- Refonte complète de la caméra (`src/player/catCamera.js`) : `yaw` 360°, `pitch` borné `[-1.2, +1.3] rad`, `lookPivot` tête lissé en Y, Pointer Lock + clic droit maintenu + flèches + tactile, et anti-collision Spring Arm par Raycast contre bâtiments et sol.
+- Fichiers touchés : `docs/PITCH.md`, `.agent/rules/03..04`, `src/data/patrimoine.json`, `src/contracts.js`, `src/world/mulhouseWorld.js`, `src/player/{catProfiles,catController,catCamera,inputManager}.js`, `src/entities/{catSquad,vfxManager,schnockisManager}.js`, `src/audio/soundEngine.js`, `src/ui/*`, `src/main.js`.
+- Vérification live navigateur (`npm run build` OK, zéro erreur console, switch `1/2/3/E`, `Vision Aviateur`, `pitch` haut/bas validés) et redéploiement sur GitHub (`main` + `gh-pages`).

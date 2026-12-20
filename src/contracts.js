@@ -8,10 +8,18 @@ export const WORLD_SCALE = 1; // 1 unité Three.js = 1 mètre
 export const WORLD_HALF_SIZE = 110; // Carte 220m x 220m centrée sur (0, 0, 0)
 export const MAX_DELTA_TIME = 0.05; // Borne anti-tunneling (04-player-physics.md)
 
-export const BOB_DIMENSIONS = Object.freeze({
-  height: 3.5,
-  radius: 1.05,
-  eyeHeight: 2.75,
+export const CAT_IDS = Object.freeze({
+  SKUNK: 'skunk',
+  COCO: 'coco',
+  POPPY: 'poppy',
+});
+
+export const CAT_ORDER = Object.freeze([CAT_IDS.SKUNK, CAT_IDS.COCO, CAT_IDS.POPPY]);
+
+export const CAT_DIMENSIONS = Object.freeze({
+  height: 0.9,
+  radius: 0.42,
+  headPivotHeight: 0.95, // Ancrage du lookPivot au niveau de la tête du chat
 });
 
 export const PLAYER_STATES = Object.freeze({
@@ -21,44 +29,36 @@ export const PLAYER_STATES = Object.freeze({
 });
 
 export const EVENTS = Object.freeze({
+  // Mouvements de base
   PLAYER_JUMP: 'player:jump',
   PLAYER_STEP: 'player:step',
-  PLAYER_SLAM_START: 'player:slam-start',
-  PLAYER_SLAM_IMPACT: 'player:slam-impact',
   PLAYER_WALL_ATTACH: 'player:wall-attach',
   PLAYER_WALL_DETACH: 'player:wall-detach',
   PLAYER_MANTLE: 'player:mantle',
+  // Switch & Pouvoirs des 3 chats
+  CAT_SWITCH: 'cat:switch',
+  SKUNK_SLAM_START: 'skunk:slam-start',
+  SKUNK_SLAM_IMPACT: 'skunk:slam-impact',
+  SKUNK_VISION_PULSE: 'skunk:vision-pulse',
+  COCO_DASH: 'coco:dash',
+  POPPY_CHARGE_START: 'poppy:charge-start',
+  POPPY_FUR_WAVE: 'poppy:fur-wave',
+  // Monde, Schnockis, Audio & UI
   MONUMENT_ENTER: 'world:monument-enter',
   AUDIO_TOGGLE_MUTE: 'audio:toggle-mute',
-  // Goal 2 : Edgar & Les Schnockis
-  EDGAR_STRIKE: 'edgar:strike',
   PYLON_DESTROYED: 'schnocki:pylon-destroyed',
   BUBBLE_POPPED: 'schnocki:bubble-popped',
   SAUCER_SHAKEN: 'schnocki:saucer-shaken',
   OBJECTIVE_SAVED: 'game:objective-saved',
   MISSION_PROGRESS: 'game:mission-progress',
-  // Goal 3 : Coco, Poppy & Carnet de Mulhouse
-  ALLY_COCO_DECOY: 'ally:coco-decoy',
-  ALLY_POPPY_CHARGE: 'ally:poppy-charge',
   CARNET_UNLOCK: 'carnet:unlock',
   CARNET_TOGGLE: 'carnet:toggle',
-  // Goal 4 : Satire politique & Victoire patrimoniale
   SATIRE_COMMUNIQUE: 'satire:communique',
   GAME_VICTORY: 'game:victory',
 });
 
 /**
  * Crée une boîte de collision AABB standardisée.
- * @param {object} params
- * @param {string} params.id
- * @param {number} params.minX
- * @param {number} params.maxX
- * @param {number} params.minY
- * @param {number} params.maxY
- * @param {number} params.minZ
- * @param {number} params.maxZ
- * @param {boolean} [params.climbable=true]
- * @param {string|null} [params.monumentId=null]
  */
 export function createColliderBox({
   id,
@@ -108,20 +108,27 @@ export function createEmptyInputState() {
     jumpHeld: false,
     jumpJustPressed: false,
     jumpJustReleased: false,
-    slamJustPressed: false,
-    edgarJustPressed: false,
+    powerHeld: false,
+    powerJustPressed: false,
+    powerJustReleased: false,
+    detachJustPressed: false,
+    switchCatId: null, // 'skunk' | 'coco' | 'poppy' | null
+    switchNextJustPressed: false,
     lookDeltaX: 0,
     lookDeltaY: 0,
+    arrowLookX: 0,
+    arrowLookY: 0,
     isTouchMode: false,
     isPointerLocked: false,
   };
 }
 
 /**
- * Crée un instantané de l'état de Bob transmis aux entités, caméra et HUD.
+ * Crée un instantané de l'état du chat actif transmis aux entités, caméra et HUD.
  */
 export function createPlayerSnapshot() {
   return {
+    activeCatId: CAT_IDS.SKUNK,
     state: PLAYER_STATES.GROUND,
     position: { x: 0, y: 0, z: 14 },
     velocity: { x: 0, y: 0, z: 0 },
@@ -130,8 +137,12 @@ export function createPlayerSnapshot() {
     jumpChargeRatio: 0,
     isChargingJump: false,
     isSlamming: false,
+    isDashing: false,
+    isPoppyCharging: false,
+    poppyChargeRatio: 0,
     isSprinting: false,
     speedHorizontal: 0,
+    switchBounceTimer: 0,
     activeMonumentId: 'place-reunion',
   };
 }

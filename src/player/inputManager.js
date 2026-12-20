@@ -1,7 +1,8 @@
-import { createEmptyInputState } from '../contracts.js';
+import { CAT_IDS, createEmptyInputState } from '../contracts.js';
 
 /**
- * Unifie les entrées PC (ZQSD/WASD/Flèches + Souris Pointer Lock)
+ * Unifie les entrées PC (ZQSD/WASD, Flèches pour la caméra, Pointer Lock,
+ * clic droit maintenu en secours, Digit1/2/3 & KeyE pour le switch, KeyF / clic gauche pour pouvoir)
  * et Mobile (joystick virtuel + glisser caméra + boutons tactiles).
  */
 export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {}) {
@@ -11,13 +12,23 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
   let touchMoveX = 0;
   let touchMoveZ = 0;
   let touchJumpHeld = false;
-  let touchSlamQueued = false;
-  let touchEdgarQueued = false;
+  let touchPowerHeld = false;
+  let touchDetachQueued = false;
+  let touchSwitchCatId = null;
+  let touchSwitchNextQueued = false;
+
   let lookAccumX = 0;
   let lookAccumY = 0;
+  let rightMouseDrag = false;
+  let lastDragX = 0;
+  let lastDragY = 0;
+
+  let leftMousePowerHeld = false;
   let prevJumpHeld = false;
-  let keySlamQueued = false;
-  let keyEdgarQueued = false;
+  let prevPowerHeld = false;
+  let keyDetachQueued = false;
+  let keySwitchCatId = null;
+  let keySwitchNextQueued = false;
 
   const isCoarsePointer =
     typeof window !== 'undefined' &&
@@ -45,12 +56,14 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
     ) {
       e.preventDefault();
     }
+
     if (!keys.has(e.code)) {
-      if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
-        keySlamQueued = true;
-      }
-      if (e.code === 'KeyE') {
-        keyEdgarQueued = true;
+      if (e.code === 'Digit1') keySwitchCatId = CAT_IDS.SKUNK;
+      else if (e.code === 'Digit2') keySwitchCatId = CAT_IDS.COCO;
+      else if (e.code === 'Digit3') keySwitchCatId = CAT_IDS.POPPY;
+      else if (e.code === 'KeyE') keySwitchNextQueued = true;
+      else if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
+        keyDetachQueued = true;
       }
     }
     keys.add(e.code);
@@ -64,6 +77,11 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
     if (document.pointerLockElement === canvas) {
       lookAccumX += e.movementX || 0;
       lookAccumY += e.movementY || 0;
+    } else if (rightMouseDrag) {
+      lookAccumX += e.clientX - lastDragX;
+      lookAccumY += e.clientY - lastDragY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
     }
   };
 
@@ -73,11 +91,18 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       if (document.pointerLockElement !== canvas) {
         canvas.requestPointerLock?.();
       } else {
-        keyEdgarQueued = true;
+        leftMousePowerHeld = true;
       }
-    } else if (e.button === 2 && document.pointerLockElement === canvas) {
-      keySlamQueued = true;
+    } else if (e.button === 2 && e.target === canvas) {
+      rightMouseDrag = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
     }
+  };
+
+  const onMouseUp = (e) => {
+    if (e.button === 0) leftMousePowerHeld = false;
+    if (e.button === 2) rightMouseDrag = false;
   };
 
   const onContextMenu = (e) => {
@@ -86,6 +111,9 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
 
   const onPointerLockChange = () => {
     state.isPointerLocked = document.pointerLockElement === canvas;
+    if (!state.isPointerLocked) {
+      leftMousePowerHeld = false;
+    }
   };
 
   const onFirstTouch = () => {
@@ -97,29 +125,30 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
     touchMoveX = 0;
     touchMoveZ = 0;
     touchJumpHeld = false;
+    touchPowerHeld = false;
+    leftMousePowerHeld = false;
+    rightMouseDrag = false;
   };
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('mousemove', onMouseMove);
   window.addEventListener('mousedown', onMouseDown);
+  window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('contextmenu', onContextMenu);
   document.addEventListener('pointerlockchange', onPointerLockChange);
   window.addEventListener('touchstart', onFirstTouch, { passive: true });
   window.addEventListener('blur', onBlur);
 
   return {
-    /**
-     * Met à jour et retourne l'état d'entrées pour la frame courante.
-     */
     poll() {
-      // event.code KeyW/KeyA/KeyS/KeyD correspond nativement à Z/Q/S/D sur AZERTY et W/A/S/D sur QWERTY
+      // event.code KeyW/KeyA/KeyS/KeyD = Z/Q/S/D sur AZERTY et W/A/S/D sur QWERTY
       let kbX = 0;
       let kbZ = 0;
-      if (keys.has('KeyA') || keys.has('ArrowLeft')) kbX -= 1;
-      if (keys.has('KeyD') || keys.has('ArrowRight')) kbX += 1;
-      if (keys.has('KeyW') || keys.has('ArrowUp')) kbZ -= 1;
-      if (keys.has('KeyS') || keys.has('ArrowDown')) kbZ += 1;
+      if (keys.has('KeyA')) kbX -= 1;
+      if (keys.has('KeyD')) kbX += 1;
+      if (keys.has('KeyW')) kbZ -= 1;
+      if (keys.has('KeyS')) kbZ += 1;
 
       const kbMag = Math.hypot(kbX, kbZ);
       if (kbMag > 1) {
@@ -131,12 +160,22 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       if (touchMag > 0.05) {
         state.moveX = touchMoveX;
         state.moveZ = touchMoveZ;
-        state.sprint = touchMag > 0.85; // Sprint automatique sur mobile au bord du joystick
+        state.sprint = touchMag > 0.85;
       } else {
         state.moveX = kbX;
         state.moveZ = kbZ;
         state.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
       }
+
+      // Flèches directionnelles dédiées au contrôle fluide du regard caméra
+      let arrowX = 0;
+      let arrowY = 0;
+      if (keys.has('ArrowLeft')) arrowX -= 1;
+      if (keys.has('ArrowRight')) arrowX += 1;
+      if (keys.has('ArrowUp')) arrowY += 1;
+      if (keys.has('ArrowDown')) arrowY -= 1;
+      state.arrowLookX = arrowX;
+      state.arrowLookY = arrowY;
 
       const jumpHeld = keys.has('Space') || touchJumpHeld;
       state.jumpJustPressed = jumpHeld && !prevJumpHeld;
@@ -144,13 +183,23 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       state.jumpHeld = jumpHeld;
       prevJumpHeld = jumpHeld;
 
-      state.slamJustPressed = keySlamQueued || touchSlamQueued;
-      keySlamQueued = false;
-      touchSlamQueued = false;
+      const powerHeld = keys.has('KeyF') || leftMousePowerHeld || touchPowerHeld;
+      state.powerJustPressed = powerHeld && !prevPowerHeld;
+      state.powerJustReleased = !powerHeld && prevPowerHeld;
+      state.powerHeld = powerHeld;
+      prevPowerHeld = powerHeld;
 
-      state.edgarJustPressed = keyEdgarQueued || touchEdgarQueued;
-      keyEdgarQueued = false;
-      touchEdgarQueued = false;
+      state.detachJustPressed = keyDetachQueued || touchDetachQueued;
+      keyDetachQueued = false;
+      touchDetachQueued = false;
+
+      state.switchCatId = keySwitchCatId || touchSwitchCatId;
+      keySwitchCatId = null;
+      touchSwitchCatId = null;
+
+      state.switchNextJustPressed = keySwitchNextQueued || touchSwitchNextQueued;
+      keySwitchNextQueued = false;
+      touchSwitchNextQueued = false;
 
       state.lookDeltaX = lookAccumX;
       state.lookDeltaY = lookAccumY;
@@ -160,7 +209,7 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       return state;
     },
 
-    // Pont pour les contrôles tactiles (src/ui/touchControls.js)
+    // Pont pour les contrôles tactiles et boutons HUD
     setTouchMove(x, z) {
       touchMoveX = x;
       touchMoveZ = z;
@@ -175,13 +224,19 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       touchJumpHeld = held;
       state.isTouchMode = true;
     },
-    triggerTouchSlam() {
-      touchSlamQueued = true;
+    setTouchPower(held) {
+      touchPowerHeld = held;
       state.isTouchMode = true;
     },
-    triggerTouchEdgar() {
-      touchEdgarQueued = true;
+    triggerTouchDetach() {
+      touchDetachQueued = true;
       state.isTouchMode = true;
+    },
+    requestCatSwitch(catId) {
+      touchSwitchCatId = catId;
+    },
+    requestNextCat() {
+      touchSwitchNextQueued = true;
     },
 
     isTouchMode() {
@@ -193,6 +248,7 @@ export function createInputManager(canvas, { onDebugToggle, onCarnetToggle } = {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('contextmenu', onContextMenu);
       document.removeEventListener('pointerlockchange', onPointerLockChange);
       window.removeEventListener('touchstart', onFirstTouch);

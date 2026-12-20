@@ -2,7 +2,7 @@ import { EVENTS, PLAYER_STATES } from '../contracts.js';
 
 /**
  * Moteur audio procédural léger (Web Audio API).
- * Débloqué proprement au 1er geste utilisateur (compatibilité PC / iOS / Android).
+ * Débloqué proprement au 1er geste utilisateur (PC / iOS / Android).
  */
 export function createSoundEngine(eventBus) {
   let ctx = null;
@@ -56,35 +56,54 @@ export function createSoundEngine(eventBus) {
   const unsubs = [
     eventBus.on(EVENTS.PLAYER_STEP, ({ state }) => {
       if (state === PLAYER_STATES.WALL_CLING) {
-        playTone({ type: 'triangle', freqStart: 520, freqEnd: 280, duration: 0.055, gainPeak: 0.05 });
+        playTone({ type: 'triangle', freqStart: 560, freqEnd: 320, duration: 0.05, gainPeak: 0.045 });
       } else {
-        playTone({ type: 'sine', freqStart: 125, freqEnd: 58, duration: 0.07, gainPeak: 0.08 });
+        playTone({ type: 'sine', freqStart: 170, freqEnd: 85, duration: 0.055, gainPeak: 0.055 });
       }
     }),
     eventBus.on(EVENTS.PLAYER_JUMP, ({ chargeRatio = 0 }) => {
       playTone({
         type: 'triangle',
-        freqStart: 180 + chargeRatio * 120,
-        freqEnd: 460 + chargeRatio * 260,
-        duration: 0.18 + chargeRatio * 0.1,
-        gainPeak: 0.12,
+        freqStart: 220 + chargeRatio * 140,
+        freqEnd: 520 + chargeRatio * 280,
+        duration: 0.16 + chargeRatio * 0.1,
+        gainPeak: 0.11,
       });
     }),
     eventBus.on(EVENTS.PLAYER_WALL_ATTACH, () => {
-      playTone({ type: 'sine', freqStart: 320, freqEnd: 680, duration: 0.08, gainPeak: 0.08 });
+      playTone({ type: 'sine', freqStart: 360, freqEnd: 740, duration: 0.075, gainPeak: 0.075 });
     }),
     eventBus.on(EVENTS.PLAYER_MANTLE, () => {
-      playTone({ type: 'triangle', freqStart: 280, freqEnd: 520, duration: 0.1, gainPeak: 0.08 });
+      playTone({ type: 'triangle', freqStart: 300, freqEnd: 540, duration: 0.09, gainPeak: 0.075 });
     }),
-    eventBus.on(EVENTS.PLAYER_SLAM_START, () => {
+    eventBus.on(EVENTS.CAT_SWITCH, () => {
+      playTone({ type: 'sine', freqStart: 440, freqEnd: 880, duration: 0.09, gainPeak: 0.09 });
+      setTimeout(() => {
+        playTone({ type: 'triangle', freqStart: 660, freqEnd: 980, duration: 0.08, gainPeak: 0.07 });
+      }, 45);
+    }),
+    eventBus.on(EVENTS.SKUNK_SLAM_START, () => {
       playTone({ type: 'sawtooth', freqStart: 420, freqEnd: 110, duration: 0.22, gainPeak: 0.07 });
     }),
-    eventBus.on(EVENTS.PLAYER_SLAM_IMPACT, () => {
-      playTone({ type: 'sine', freqStart: 130, freqEnd: 32, duration: 0.34, gainPeak: 0.24 });
-      playTone({ type: 'square', freqStart: 85, freqEnd: 36, duration: 0.18, gainPeak: 0.09 });
+    eventBus.on(EVENTS.SKUNK_SLAM_IMPACT, () => {
+      playTone({ type: 'sine', freqStart: 135, freqEnd: 34, duration: 0.34, gainPeak: 0.22 });
+      playTone({ type: 'square', freqStart: 90, freqEnd: 38, duration: 0.18, gainPeak: 0.08 });
     }),
-    eventBus.on(EVENTS.EDGAR_STRIKE, () => {
-      playTone({ type: 'sawtooth', freqStart: 620, freqEnd: 360, duration: 0.11, gainPeak: 0.06 });
+    eventBus.on(EVENTS.SKUNK_VISION_PULSE, () => {
+      playTone({ type: 'sine', freqStart: 480, freqEnd: 960, duration: 0.24, gainPeak: 0.1 });
+      setTimeout(() => {
+        playTone({ type: 'sine', freqStart: 720, freqEnd: 1180, duration: 0.2, gainPeak: 0.07 });
+      }, 90);
+    }),
+    eventBus.on(EVENTS.COCO_DASH, () => {
+      playTone({ type: 'triangle', freqStart: 620, freqEnd: 1240, duration: 0.15, gainPeak: 0.11 });
+    }),
+    eventBus.on(EVENTS.POPPY_CHARGE_START, () => {
+      playTone({ type: 'sine', freqStart: 160, freqEnd: 260, duration: 0.14, gainPeak: 0.06 });
+    }),
+    eventBus.on(EVENTS.POPPY_FUR_WAVE, () => {
+      playTone({ type: 'sawtooth', freqStart: 240, freqEnd: 65, duration: 0.32, gainPeak: 0.17 });
+      playTone({ type: 'triangle', freqStart: 560, freqEnd: 180, duration: 0.22, gainPeak: 0.11 });
     }),
     eventBus.on(EVENTS.BUBBLE_POPPED, () => {
       playTone({ type: 'sine', freqStart: 420, freqEnd: 920, duration: 0.09, gainPeak: 0.12 });
@@ -105,16 +124,6 @@ export function createSoundEngine(eventBus) {
         playTone({ type: 'triangle', freqStart: 659, freqEnd: 784, duration: 0.28, gainPeak: 0.14 });
       }, 220);
     }),
-    eventBus.on(EVENTS.ALLY_COCO_DECOY, () => {
-      playTone({ type: 'sine', freqStart: 540, freqEnd: 920, duration: 0.14, gainPeak: 0.1 });
-      setTimeout(() => {
-        playTone({ type: 'sine', freqStart: 740, freqEnd: 1080, duration: 0.14, gainPeak: 0.09 });
-      }, 90);
-    }),
-    eventBus.on(EVENTS.ALLY_POPPY_CHARGE, () => {
-      playTone({ type: 'sawtooth', freqStart: 190, freqEnd: 48, duration: 0.3, gainPeak: 0.2 });
-      playTone({ type: 'triangle', freqStart: 420, freqEnd: 120, duration: 0.22, gainPeak: 0.12 });
-    }),
     eventBus.on(EVENTS.CARNET_UNLOCK, () => {
       playTone({ type: 'sine', freqStart: 523, freqEnd: 784, duration: 0.16, gainPeak: 0.09 });
     }),
@@ -125,7 +134,13 @@ export function createSoundEngine(eventBus) {
       const notes = [523, 659, 784, 1046];
       notes.forEach((freq, idx) => {
         setTimeout(() => {
-          playTone({ type: 'triangle', freqStart: freq, freqEnd: freq * 1.02, duration: 0.28, gainPeak: 0.15 });
+          playTone({
+            type: 'triangle',
+            freqStart: freq,
+            freqEnd: freq * 1.02,
+            duration: 0.28,
+            gainPeak: 0.15,
+          });
         }, idx * 140);
       });
     }),

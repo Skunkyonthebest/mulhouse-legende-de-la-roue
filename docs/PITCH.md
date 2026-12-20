@@ -23,23 +23,23 @@
 
 Les **Schnockis** — des extraterrestres rétro-SF à la *Mars Attacks*, mais mignons et maladroits — débarquent sur Mulhouse pour piller son patrimoine au profit de leur **Musée Galactique**.
 
-Alors que l'**Amiral Ciboulo** tente d'aspirer la Roue de l'Hôtel de Ville avec son rayon tracteur, le faisceau ricoche sur le blason et frappe une figurine de T-Rex rouge dans une vitrine. Agrandi à **3,5 mètres**, **Bob** prend vie, doté d'une adhérence magnétique sous les pattes lui permettant de grimper sur les façades mulhousiennes.
+Alors que l'**Amiral Ciboulo** tente d'aspirer la Roue de l'Hôtel de Ville avec son rayon tracteur, le faisceau ricoche sur le blason et frappe trois chats mulhousiens perchés sur la Place de la Réunion : **Skunk**, **Coco** et **Poppy**. Chargés d'une intense **énergie statique**, ils gagnent des **super-bonds** vertigineux, une **adhérence magnétique** sur les façades et chacun un pouvoir unique pour défendre la ville !
 
 ---
 
-## 3. Casting
+## 3. Casting — Le Trio Félin Jouable (Switch libre à tout moment)
 
-### Le Trio Principal (jouable / compagnons directs)
-- **Bob (Le Dinosaure)** : T-Rex rouge musclé de 3,5 m, équipé d'une selle en cuir et d'un foulard rouge.
-  - *Capacités* : course, saut chargé, escalade araignée sur les murs (adhérence magnétique), piqué lourd (*slam*).
-- **Skunk (Le Chat Gris)** : Chat gris légèrement grassouillet aux yeux verts, portant des lunettes d'aviateur et un foulard rouge.
-  - *Rôle* : pilote Bob depuis la selle.
-- **Edgar (Le Corbeau)** : Grand corbeau noir du Temple Saint-Étienne.
-  - *Rôle* : éclaireur aérien qui crève les bulles de lévitation et secoue les mini-soucoupes.
+Le joueur incarne et échange librement les 3 chats au sol, en l'air ou en pleine escalade murale (`1`, `2`, `3`, `E` ou boutons tactiles) :
 
-### Alliées Ponctuelles sur les Toits
-- **Coco** *(chatte blanche et noire élancée)* : extrêmement agile, experte en voltige, parkour et équilibre sur câbles ; sert de guide et de leurre face aux aliens.
-- **Poppy** *(chatte blanche et noire plus fluffy)* : méfiante en observation à couvert, puis capable d'un élan de charge à l'impact dévastateur contre les pylônes-boucliers et escouades schnockis.
+- **Skunk** *(chat gris légèrement grassouillet, lunettes d'aviateur, foulard rouge)* :
+  - *Profil* : vitesse équilibrée, saut chargé très puissant, chute nerveuse.
+  - *Pouvoir* : **Piqué lourd (*Slam*)** en l'air ; **Vision Aviateur** au sol (impulsion qui met brièvement en surbrillance les objectifs et les Schnockis).
+- **Coco** *(chatte blanche et noire, silhouette fine et élancée, sans foulard)* :
+  - *Profil* : course et escalade `WALL_CLING` plus rapides, rebond mural amplifié.
+  - *Pouvoir* : **Bond éclair** (*dash* rapide dans la direction 3D du regard, y compris vers le haut).
+- **Poppy** *(chatte blanche et noire, silhouette plus fluffy et ronde, sans foulard)* :
+  - *Profil* : contrôle stable et forte inertie.
+  - *Pouvoir* : **Observation & Onde statique** — maintenir pour s'accroupir et charger l'énergie statique, relâcher pour foncer vers l'avant et déclencher une **onde de fourrure statique** qui percute pylônes, bulles et escouades proches.
 
 ---
 
@@ -54,7 +54,7 @@ Trois chefs coordonnent le pillage avec trois méthodes d'enlèvement distinctes
 
 ## 5. Volet Culturel, Humour & Satire
 
-- **Carnet de Mulhouse** : chaque objet ou lieu sauvé débloque une **vraie fiche historique** sur le patrimoine mulhousien, précédée de l'**interprétation absurde** qu'en font les Schnockis pour leur Musée Galactique.
-  - Toutes ces données (fiches historiques, gags, flashs info) sont centralisées dans `src/data/patrimoine.json`.
-- **Satire politique légère** : des politiciens **100 % fictifs** (Maire, Adjoint à la Réglementation, Conseillère Com, Ministre) tentent de gérer l'invasion de manière bureaucratique et ridicule.
-- **Bandeau « Flash Info »** : fil d'actualité humoristique défilant en bas d'écran pour commenter les exploits du trio et les réactions des autorités fictives.
+- **Carnet de Mulhouse** : chaque objet ou lieu visité ou sauvé débloque une **vraie fiche historique** sur le patrimoine mulhousien, précédée de l'**interprétation absurde** qu'en font les Schnockis pour leur Musée Galactique.
+  - Toutes ces données (fiches historiques, gags, communiqués, flashs info) sont centralisées dans `src/data/patrimoine.json`.
+- **Satire politique légère** : des politiciens **100 % fictifs** (Maire, Adjoint à la Réglementation, Conseillère Com, Ministre) tentent de gérer la crise de façon bureaucratique et ridicule.
+- **Bandeau « Flash Info »** : fil d'actualité humoristique défilant en bas d'écran pour commenter les exploits du trio félin et les réactions des autorités fictives.

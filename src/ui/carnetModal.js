@@ -1,16 +1,15 @@
 import { EVENTS } from '../contracts.js';
+import { CAT_PROFILES } from '../player/catProfiles.js';
 
 /**
  * Modale « Carnet de Mulhouse » consultable à tout moment (bouton Carnet ou Tab / B).
  * Lit 100 % des fiches historiques et interprétations absurdes des Schnockis
- * depuis src/data/patrimoine.json.
+ * depuis src/data/patrimoine.json, et rappelle les pouvoirs du trio félin.
  */
 export function createCarnetModal({ rootElement, patrimoineData, eventBus }) {
   const monuments = patrimoineData?.monuments ?? [];
-  const unlockedIds = new Set(['place-reunion']); // Déjà sur la Place de la Réunion au départ
+  const unlockedIds = new Set(['place-reunion']);
   const savedIds = new Set();
-  let cocoMet = false;
-  let poppyMet = false;
   let isOpen = false;
 
   const overlay = document.createElement('div');
@@ -38,14 +37,15 @@ export function createCarnetModal({ rootElement, patrimoineData, eventBus }) {
   const gridEl = overlay.querySelector('#carnet-grid');
 
   function render() {
-    alliesEl.innerHTML = `
-      <div class="carnet-ally ${cocoMet ? 'met' : ''}">
-        <strong>Coco</strong> — ${cocoMet ? 'Rencontrée ! Guide agile & leurre sur les toits.' : 'À repérer sur les toits à l’Est (halo doré).'}
+    alliesEl.innerHTML = Object.values(CAT_PROFILES)
+      .map(
+        (cat, idx) => `
+      <div class="carnet-ally met">
+        <strong>[${idx + 1}] ${cat.nom}</strong> (${cat.surnom}) — ${cat.powerName}
       </div>
-      <div class="carnet-ally ${poppyMet ? 'met' : ''}">
-        <strong>Poppy</strong> — ${poppyMet ? 'Rencontrée ! Charge dévastatrice contre les pylônes.' : 'En observation près de l’Hôtel de Ville (halo doré).'}
-      </div>
-    `;
+    `
+      )
+      .join('');
 
     gridEl.innerHTML = monuments
       .map((m) => {
@@ -128,14 +128,6 @@ export function createCarnetModal({ rootElement, patrimoineData, eventBus }) {
     eventBus.on(EVENTS.OBJECTIVE_SAVED, ({ id }) => {
       savedIds.add(id);
       unlock(id);
-      if (isOpen) render();
-    }),
-    eventBus.on(EVENTS.ALLY_COCO_DECOY, () => {
-      cocoMet = true;
-      if (isOpen) render();
-    }),
-    eventBus.on(EVENTS.ALLY_POPPY_CHARGE, () => {
-      poppyMet = true;
       if (isOpen) render();
     }),
     eventBus.on(EVENTS.CARNET_TOGGLE, () => setOpen(!isOpen)),

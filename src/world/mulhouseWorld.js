@@ -90,6 +90,7 @@ export function createMulhouseWorld(scene, patrimoineData) {
   scene.add(root);
 
   const colliders = [];
+  const cameraCollisionMeshes = [];
   const monuments = [];
   const geometries = [];
   const materials = [];
@@ -224,6 +225,7 @@ export function createMulhouseWorld(scene, patrimoineData) {
     mesh.castShadow = castShadow;
     mesh.receiveShadow = receiveShadow;
     root.add(mesh);
+    cameraCollisionMeshes.push(mesh);
 
     colliders.push(
       createColliderBox({
@@ -249,6 +251,7 @@ export function createMulhouseWorld(scene, patrimoineData) {
   ground.rotation.x = -Math.PI * 0.5;
   ground.receiveShadow = true;
   root.add(ground);
+  cameraCollisionMeshes.push(ground);
 
   // Esplanade centrale légèrement surélevée visuellement
   const plazaGeo = trackGeo(new THREE.CylinderGeometry(24, 24.5, 0.14, 24));
@@ -744,6 +747,7 @@ export function createMulhouseWorld(scene, patrimoineData) {
   return {
     root,
     colliders,
+    cameraCollisionMeshes,
     monuments,
     findActiveMonument,
     dispose() {

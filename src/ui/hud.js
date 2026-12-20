@@ -1,20 +1,31 @@
-import { EVENTS, PLAYER_STATES } from '../contracts.js';
+import { CAT_ORDER, EVENTS, PLAYER_STATES } from '../contracts.js';
+import { CAT_PROFILES } from '../player/catProfiles.js';
 import { createTouchControls } from './touchControls.js';
 
 const STATE_LABELS_FR = {
   [PLAYER_STATES.GROUND]: 'AU SOL',
   [PLAYER_STATES.AIR]: "EN L'AIR",
-  [PLAYER_STATES.WALL_CLING]: 'ESCALADE MAGNÉTIQUE',
+  [PLAYER_STATES.WALL_CLING]: 'ESCALADE STATIQUE',
 };
 
 /**
- * HUD français complet : monument courant, jauge de saut chargé,
- * bandeau Flash Info alimenté par patrimoine.json, bouton Muet,
- * contrôles tactiles mobiles et overlay debug F3.
+ * HUD français complet :
+ * - Bannière monument + boussole d'objectif
+ * - Sélecteur des 3 chats jouables ([1] Skunk, [2] Coco, [3] Poppy) + pouvoir actif
+ * - Jauge unifiée (saut chargé ou charge statique de Poppy)
+ * - Bandeau Flash Info, Carnet de Mulhouse, bouton Muet, contrôles tactiles et debug F3
  */
 export function createHud({ rootElement, patrimoineData, eventBus, inputManager }) {
   const flashItems = patrimoineData?.flashInfo ?? [];
   const flashText = flashItems.join('   •   ');
+
+  const squadButtonsHtml = CAT_ORDER.map((id, idx) => {
+    const p = CAT_PROFILES[id];
+    return `<button type="button" class="cat-slot ${idx === 0 ? 'active' : ''}" data-cat-id="${id}">
+      <span class="cat-slot-key">${idx + 1}</span>
+      <span class="cat-slot-name">${p.nom}</span>
+    </button>`;
+  }).join('');
 
   rootElement.innerHTML = `
     <div class="hud-monument">
@@ -32,21 +43,26 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
       <button type="button" class="hud-btn" id="hud-mute-btn">Son : ON</button>
     </div>
 
+    <div class="hud-squad-bar" id="hud-squad-bar">
+      <div class="hud-squad-slots">${squadButtonsHtml}</div>
+      <div class="hud-power-desc" id="hud-power-desc">Pouvoir [F] : ${CAT_PROFILES.skunk.powerName}</div>
+    </div>
+
     <div class="hud-debug" id="hud-debug"></div>
 
     <div class="hud-saved-toast" id="hud-saved-toast" aria-live="polite"></div>
 
     <div class="hud-charge-wrap" id="hud-charge-wrap">
-      <div class="hud-charge-label">Saut chargé</div>
+      <div class="hud-charge-label" id="hud-charge-label">Saut chargé</div>
       <div class="hud-charge-track">
         <div class="hud-charge-fill" id="hud-charge-fill"></div>
       </div>
     </div>
 
     <div class="hud-controls-hint" id="hud-controls-hint">
-      <div><kbd>ZQSD</kbd> / <kbd>WASD</kbd> Déplacer · <kbd>Shift</kbd> Sprint</div>
-      <div><kbd>Espace</kbd> Saut (maintenir = ~50 m) · <kbd>C</kbd> / <kbd>Clic droit</kbd> Slam / Lâcher</div>
-      <div><kbd>E</kbd> / <kbd>Clic gauche</kbd> Edgar · <kbd>Tab</kbd> / <kbd>B</kbd> Carnet · <kbd>F3</kbd> Debug</div>
+      <div><kbd>ZQSD</kbd> Déplacer · <kbd>Souris / Clic droit / Flèches</kbd> Regard</div>
+      <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>E</kbd> Changer de chat · <kbd>F</kbd> / <kbd>Clic gauche</kbd> Pouvoir</div>
+      <div><kbd>Espace</kbd> Saut chargé · <kbd>C</kbd> Lâcher mur · <kbd>Tab</kbd> Carnet · <kbd>F3</kbd> Debug</div>
     </div>
 
     <div class="hud-flash-bar">
@@ -68,8 +84,11 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
   const debugEl = rootElement.querySelector('#hud-debug');
   const savedToastEl = rootElement.querySelector('#hud-saved-toast');
   const chargeWrapEl = rootElement.querySelector('#hud-charge-wrap');
+  const chargeLabelEl = rootElement.querySelector('#hud-charge-label');
   const chargeFillEl = rootElement.querySelector('#hud-charge-fill');
   const controlsHintEl = rootElement.querySelector('#hud-controls-hint');
+  const powerDescEl = rootElement.querySelector('#hud-power-desc');
+  const squadButtons = Array.from(rootElement.querySelectorAll('.cat-slot'));
 
   const touchControls = createTouchControls(rootElement, inputManager);
 
@@ -85,6 +104,25 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
     toastTimeout = setTimeout(() => {
       savedToastEl.classList.remove('visible');
     }, durationMs);
+  }
+
+  function updateSquadVisual(activeCatId) {
+    const profile = CAT_PROFILES[activeCatId];
+    for (const btn of squadButtons) {
+      btn.classList.toggle('active', btn.dataset.catId === activeCatId);
+    }
+    if (profile) {
+      powerDescEl.textContent = `Pouvoir [F] : ${profile.powerName}`;
+    }
+  }
+
+  const onSquadClick = (e) => {
+    e.stopPropagation();
+    const catId = e.currentTarget.dataset.catId;
+    if (catId) inputManager.requestCatSwitch(catId);
+  };
+  for (const btn of squadButtons) {
+    btn.addEventListener('click', onSquadClick);
   }
 
   const toggleDebug = () => {
@@ -117,58 +155,41 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
   };
   savedToastEl.addEventListener('click', onToastClick);
 
-  const unsubMonument = eventBus.on(EVENTS.MONUMENT_ENTER, ({ name, subtitle }) => {
-    monumentNameEl.textContent = name;
-    monumentSubEl.textContent = subtitle || 'Centre-ville de Mulhouse';
-  });
-
-  const unsubProgress = eventBus.on(EVENTS.MISSION_PROGRESS, ({ savedCount, totalCount }) => {
-    missionPillEl.textContent = `Patrimoine : ${savedCount} / ${totalCount}`;
-  });
-
-  const unsubCarnetUnlock = eventBus.on(EVENTS.CARNET_UNLOCK, ({ unlockedCount, totalCount }) => {
-    carnetBtnEl.textContent = `Carnet (${unlockedCount}/${totalCount})`;
-  });
-
-  const unsubSaved = eventBus.on(EVENTS.OBJECTIVE_SAVED, (data) => {
-    showToast(
-      `
-      <div class="hud-saved-title">Patrimoine sauvé : ${data.nom} (${data.savedCount}/${data.totalCount})</div>
-      <div class="hud-saved-schnocki"><strong>Avis des Schnockis :</strong> « ${data.interpretationSchnocki} »</div>
-      <div class="hud-saved-history"><strong>Carnet de Mulhouse :</strong> ${data.ficheHistorique}</div>
-    `,
-      9000
-    );
-  });
-
-  const unsubCoco = eventBus.on(EVENTS.ALLY_COCO_DECOY, () => {
-    showToast(
-      `
-      <div class="hud-saved-title">Coco — Leurre & Esquive !</div>
-      <div class="hud-saved-history">Coco distrait les Schnockis et illumine le prochain objectif avec un faisceau doré !</div>
-    `,
-      4500
-    );
-  });
-
-  const unsubPoppy = eventBus.on(EVENTS.ALLY_POPPY_CHARGE, ({ destroyedPylon }) => {
-    showToast(
-      `
-      <div class="hud-saved-title">Poppy — Impact dévastateur !</div>
-      <div class="hud-saved-history">${
-        destroyedPylon
-          ? 'Poppy a pris son élan et pulvérisé un pylône-bouclier des Schnockis !'
-          : 'Poppy a chargé l’escouade schnocki à pleine vitesse !'
-      }</div>
-    `,
-      4500
-    );
-  });
+  const unsubs = [
+    eventBus.on(EVENTS.MONUMENT_ENTER, ({ name, subtitle }) => {
+      monumentNameEl.textContent = name;
+      monumentSubEl.textContent = subtitle || 'Centre-ville de Mulhouse';
+    }),
+    eventBus.on(EVENTS.MISSION_PROGRESS, ({ savedCount, totalCount }) => {
+      missionPillEl.textContent = `Patrimoine : ${savedCount} / ${totalCount}`;
+    }),
+    eventBus.on(EVENTS.CARNET_UNLOCK, ({ unlockedCount, totalCount }) => {
+      carnetBtnEl.textContent = `Carnet (${unlockedCount}/${totalCount})`;
+    }),
+    eventBus.on(EVENTS.CAT_SWITCH, ({ toId }) => {
+      updateSquadVisual(toId);
+    }),
+    eventBus.on(EVENTS.SKUNK_VISION_PULSE, () => {
+      showToast(
+        `<div class="hud-saved-title">Skunk — Vision Aviateur !</div>
+         <div class="hud-saved-history">Tous les pylônes, bulles et mini-soucoupes des Schnockis sont mis en surbrillance !</div>`,
+        3200
+      );
+    }),
+    eventBus.on(EVENTS.OBJECTIVE_SAVED, (data) => {
+      showToast(
+        `<div class="hud-saved-title">Patrimoine sauvé : ${data.nom} (${data.savedCount}/${data.totalCount})</div>
+         <div class="hud-saved-schnocki"><strong>Avis des Schnockis :</strong> « ${data.interpretationSchnocki} »</div>
+         <div class="hud-saved-history"><strong>Carnet de Mulhouse :</strong> ${data.ficheHistorique}</div>`,
+        9000
+      );
+    }),
+  ];
 
   return {
     toggleDebug,
 
-    update(dt, snapshot, input, nextObjectiveInfo = null) {
+    update(dt, snapshot, input, nextObjectiveInfo = null, cameraAngles = { yaw: 0, pitch: 0 }) {
       if (dt > 0) {
         const instantFps = 1 / dt;
         fpsSmooth += (instantFps - fpsSmooth) * 0.1;
@@ -188,7 +209,6 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
         compassEl.classList.add('done');
       }
 
-      // Pastille d'état physique
       statePillEl.textContent = STATE_LABELS_FR[snapshot.state] || snapshot.state;
       statePillEl.className = 'hud-pill';
       if (snapshot.state === PLAYER_STATES.WALL_CLING) {
@@ -197,38 +217,39 @@ export function createHud({ rootElement, patrimoineData, eventBus, inputManager 
         statePillEl.classList.add('hud-pill--air');
       }
 
-      // Jauge de saut chargé
-      const showCharge = snapshot.isChargingJump && snapshot.jumpChargeRatio > 0.02;
-      chargeWrapEl.classList.toggle('visible', showCharge);
-      if (showCharge) {
+      // Jauge unifiée : charge Poppy ou saut chargé
+      if (snapshot.isPoppyCharging) {
+        chargeWrapEl.classList.add('visible');
+        chargeLabelEl.textContent = 'Onde statique (Poppy)';
+        chargeFillEl.style.width = `${Math.round(snapshot.poppyChargeRatio * 100)}%`;
+      } else if (snapshot.isChargingJump && snapshot.jumpChargeRatio > 0.02) {
+        chargeWrapEl.classList.add('visible');
+        chargeLabelEl.textContent = 'Saut chargé';
         chargeFillEl.style.width = `${Math.round(snapshot.jumpChargeRatio * 100)}%`;
+      } else {
+        chargeWrapEl.classList.remove('visible');
       }
 
-      // Adaptation PC vs Mobile tactile
       controlsHintEl.style.display = input.isTouchMode ? 'none' : '';
       touchControls.update(snapshot, input.isTouchMode);
 
-      // Debug F3
       if (debugVisible) {
         const p = snapshot.position;
         debugEl.innerHTML = [
           `FPS   : ${Math.round(fpsSmooth)}`,
+          `CHAT  : ${snapshot.activeCatId.toUpperCase()}`,
           `ÉTAT  : ${snapshot.state}`,
           `POS   : X=${p.x.toFixed(1)}  Y=${p.y.toFixed(1)}  Z=${p.z.toFixed(1)}`,
+          `CAM   : yaw=${cameraAngles.yaw.toFixed(2)}  pitch=${cameraAngles.pitch.toFixed(2)}`,
           `VIT   : ${snapshot.speedHorizontal.toFixed(1)} m/s (Vy=${snapshot.velocity.y.toFixed(1)})`,
-          `MODE  : ${input.isTouchMode ? 'TACTILE' : 'CLAVIER/SOURIS'}`,
         ].join('<br/>');
       }
     },
 
     dispose() {
       clearTimeout(toastTimeout);
-      unsubMonument();
-      unsubProgress();
-      unsubCarnetUnlock();
-      unsubSaved();
-      unsubCoco();
-      unsubPoppy();
+      for (const u of unsubs) u();
+      for (const btn of squadButtons) btn.removeEventListener('click', onSquadClick);
       carnetBtnEl.removeEventListener('click', onCarnetClick);
       debugBtnEl.removeEventListener('click', onDebugClick);
       muteBtnEl.removeEventListener('click', onMuteClick);

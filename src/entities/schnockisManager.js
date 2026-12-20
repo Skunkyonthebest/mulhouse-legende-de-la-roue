@@ -7,7 +7,7 @@ import { EVENTS } from '../contracts.js';
  * 2. Général Akak : fantassins + bulles de lévitation (Bibliothèque Grand'Rue & Musée des Étoffes)
  * 3. Commandant Klepto : 3 mini-soucoupes à grappins (Tramway de Mulhouse)
  *
- * Zéro chrono d'échec : les enlèvements oscillent paisiblement jusqu'à l'intervention du trio.
+ * Interactions avec Skunk (Slam / Vision Aviateur), Coco (Bond éclair) et Poppy (Onde statique).
  */
 export function createSchnockisManager(scene, eventBus, patrimoineData) {
   const root = new THREE.Group();
@@ -99,13 +99,20 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
   const fabricMat = trackMat(
     new THREE.MeshStandardMaterial({ color: 0xe8488a, roughness: 0.65 })
   );
+  const visionBeaconMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: 0x5ff0ff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+  );
 
-  // Géométries partagées
   const sphereUnit = trackGeo(new THREE.SphereGeometry(1, 14, 12));
   const cylUnit = trackGeo(new THREE.CylinderGeometry(1, 1, 1, 12));
   const boxUnit = trackGeo(new THREE.BoxGeometry(1, 1, 1));
+  const beaconGeo = trackGeo(new THREE.CylinderGeometry(0.35, 0.35, 42, 8));
 
-  // Helper pour un petit Schnocki (casque bulle + cerveau + combinaison)
   function createSchnockiFigure({ greenBrain = false, withCape = false, scale = 1 }) {
     const g = new THREE.Group();
     const torso = new THREE.Mesh(cylUnit, alienSuitMat);
@@ -140,9 +147,18 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     return g;
   }
 
+  function addVisionBeacon(parentGroup, offsetY = 20) {
+    const beam = new THREE.Mesh(beaconGeo, visionBeaconMat);
+    beam.position.y = offsetY;
+    beam.visible = false;
+    parentGroup.add(beam);
+    return beam;
+  }
+
   // --- Suivi global des 4 objectifs patrimoniaux ---
   const savedObjectives = new Set();
   const TOTAL_OBJECTIVES = 4;
+  let visionHighlightTimer = 0;
 
   function emitProgress() {
     eventBus.emit(EVENTS.MISSION_PROGRESS, {
@@ -197,7 +213,9 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
   rim.rotation.x = Math.PI * 0.5;
   mothership.add(rim);
 
-  const topDomeGeo = trackGeo(new THREE.SphereGeometry(4.2, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55));
+  const topDomeGeo = trackGeo(
+    new THREE.SphereGeometry(4.2, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55)
+  );
   const topDome = new THREE.Mesh(topDomeGeo, domeGlassMat);
   topDome.position.y = 1.2;
   mothership.add(topDome);
@@ -210,7 +228,6 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
   const tractorBeam = new THREE.Mesh(beamGeo, tractorBeamMat);
   tractorBeam.position.set(0, -12.5, 0);
   mothership.add(tractorBeam);
-
   root.add(mothership);
 
   let cibouloDefeated = false;
@@ -241,12 +258,14 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     halo.position.y = 3.1;
     g.add(halo);
 
+    const beacon = addVisionBeacon(g, 21);
     root.add(g);
     return {
       id: cfg.id,
       mesh: g,
       core,
       halo,
+      beacon,
       position: new THREE.Vector3(cfg.x, 1.8, cfg.z),
       active: true,
     };
@@ -264,7 +283,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     if (pylons.every((p) => !p.active)) {
       cibouloDefeated = true;
       tractorBeam.visible = false;
-      markObjectiveSaved('hotel-de-ville', 'Pylônes-boucliers brisés par Bob');
+      markObjectiveSaved('hotel-de-ville', 'Pylônes-boucliers pulvérisés');
     }
   }
 
@@ -303,6 +322,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     cargo.scale.set(cfg.kind === 'book' ? 1.1 : 0.45, cfg.kind === 'book' ? 0.85 : 1.35, 0.75);
     g.add(cargo);
 
+    const beacon = addVisionBeacon(g, 16);
     root.add(g);
     return {
       ...cfg,
@@ -310,6 +330,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       phase: idx * 1.4,
       mesh: g,
       cargo,
+      beacon,
       position: g.position,
       active: true,
     };
@@ -329,7 +350,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       (b) => b.active && b.monumentId === bubble.monumentId
     );
     if (remainingForMonument.length === 0) {
-      markObjectiveSaved(bubble.monumentId, 'Bulles crevées par Edgar & Bob');
+      markObjectiveSaved(bubble.monumentId, 'Bulles de lévitation crevées');
     }
   }
 
@@ -358,6 +379,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     grapple.position.set(0, -3.1, 0);
     g.add(grapple);
 
+    const beacon = addVisionBeacon(g, 16);
     root.add(g);
     return {
       ...cfg,
@@ -365,6 +387,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       phase: idx * 2.1,
       mesh: g,
       grapple,
+      beacon,
       position: g.position,
       active: true,
       fleeing: false,
@@ -376,6 +399,7 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     saucer.active = false;
     saucer.fleeing = true;
     saucer.grapple.visible = false;
+    saucer.beacon.visible = false;
     eventBus.emit(EVENTS.SAUCER_SHAKEN, {
       id: saucer.id,
       position: { x: saucer.position.x, y: saucer.position.y, z: saucer.position.z },
@@ -386,20 +410,29 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
     }
   }
 
-  // --- Réaction au Piqué Lourd (Slam) de Bob ---
-  const unsubSlam = eventBus.on(EVENTS.PLAYER_SLAM_IMPACT, ({ position, radius = 6.5 }) => {
-    const slamR = radius + 2.0;
-
+  function applyAreaShockwave(position, radius) {
     for (const p of pylons) {
       if (!p.active) continue;
-      if (Math.hypot(p.position.x - position.x, p.position.z - position.z) <= slamR) {
+      if (Math.hypot(p.position.x - position.x, p.position.z - position.z) <= radius) {
         destroyPylon(p);
       }
     }
 
+    for (const b of bubbles) {
+      if (!b.active) continue;
+      const d = Math.hypot(
+        b.position.x - position.x,
+        b.position.y - position.y,
+        b.position.z - position.z
+      );
+      if (d <= radius) {
+        popBubble(b);
+      }
+    }
+
     for (const s of footSoldiers) {
-      if (Math.hypot(s.mesh.position.x - position.x, s.mesh.position.z - position.z) <= slamR + 3) {
-        s.panicTimer = 2.0;
+      if (Math.hypot(s.mesh.position.x - position.x, s.mesh.position.z - position.z) <= radius + 3) {
+        s.panicTimer = 3.0;
       }
     }
 
@@ -407,48 +440,46 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       if (!m.active) continue;
       const d = Math.hypot(
         m.position.x - position.x,
-        m.position.y - (position.y + 2),
+        m.position.y - position.y,
         m.position.z - position.z
       );
-      if (d <= slamR + 3.5) {
+      if (d <= radius + 2.0) {
         shakeMiniSaucer(m);
       }
     }
-  });
+  }
+
+  // --- Abonnements aux pouvoirs des 3 chats ---
+  const unsubs = [
+    eventBus.on(EVENTS.SKUNK_SLAM_IMPACT, ({ position, radius = 7.5 }) => {
+      applyAreaShockwave(position, radius + 1.5);
+    }),
+    eventBus.on(EVENTS.POPPY_FUR_WAVE, ({ position, radius = 10 }) => {
+      applyAreaShockwave(position, radius);
+    }),
+    eventBus.on(EVENTS.SKUNK_VISION_PULSE, ({ duration = 5.5 }) => {
+      visionHighlightTimer = duration;
+    }),
+  ];
 
   let elapsed = 0;
-
-  /**
-   * Retourne les cibles aériennes actives pour le piqué d'Edgar (bulles + mini-soucoupes).
-   */
-  function getAerialTargets() {
-    const list = [];
-    for (const b of bubbles) {
-      if (b.active) {
-        list.push({
-          id: b.id,
-          type: 'bubble',
-          position: b.position,
-          onHit: () => popBubble(b),
-        });
-      }
-    }
-    for (const s of miniSaucers) {
-      if (s.active) {
-        list.push({
-          id: s.id,
-          type: 'saucer',
-          position: s.position,
-          onHit: () => shakeMiniSaucer(s),
-        });
-      }
-    }
-    return list;
-  }
 
   function update(dt, playerSnapshot) {
     elapsed += dt;
     const bp = playerSnapshot.position;
+
+    // Surbrillance Vision Aviateur de Skunk
+    const visionActive = visionHighlightTimer > 0;
+    if (visionActive) {
+      visionHighlightTimer = Math.max(0, visionHighlightTimer - dt);
+      visionBeaconMat.opacity = Math.min(0.42, visionHighlightTimer * 0.25);
+      pylonCoreMat.emissiveIntensity = 3.2;
+      bubbleMat.emissiveIntensity = 1.4;
+    } else {
+      visionBeaconMat.opacity = 0;
+      pylonCoreMat.emissiveIntensity = 1.6;
+      bubbleMat.emissiveIntensity = 0.35;
+    }
 
     // 1. Grande soucoupe de l'Amiral Ciboulo
     mothership.rotation.y += dt * (cibouloDefeated ? 3.2 : 0.7);
@@ -460,13 +491,19 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       mothership.position.y = 31 + Math.sin(elapsed * 1.6) * 0.8;
     }
 
-    // Pylônes-boucliers (Bob peut aussi les briser en fonçant/sautant dessus)
+    // Pylônes-boucliers
     for (const p of pylons) {
       if (!p.active) continue;
       p.halo.rotation.z += dt * 2.5;
       p.core.position.y = 3.1 + Math.sin(elapsed * 4 + p.position.x) * 0.18;
+      p.beacon.visible = visionActive;
+
       const dist = Math.hypot(bp.x - p.position.x, bp.z - p.position.z);
-      if (dist < 2.4 && bp.y < 4.5 && (playerSnapshot.isSprinting || playerSnapshot.isSlamming)) {
+      if (
+        dist < 2.3 &&
+        bp.y < 4.0 &&
+        (playerSnapshot.isSprinting || playerSnapshot.isSlamming || playerSnapshot.isDashing)
+      ) {
         destroyPylon(p);
       }
     }
@@ -487,13 +524,14 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       if (!b.active) continue;
       b.mesh.position.y = b.baseY + Math.sin(elapsed * 2.1 + b.phase) * 0.85;
       b.cargo.rotation.y += dt * 1.2;
-      // Bob peut aussi éclater une bulle en sautant/grimpant directement dedans
+      b.beacon.visible = visionActive;
+
       const d = Math.hypot(
         bp.x - b.mesh.position.x,
-        bp.y + 1.8 - b.mesh.position.y,
+        bp.y + 0.6 - b.mesh.position.y,
         bp.z - b.mesh.position.z
       );
-      if (d < 2.6) {
+      if (d < (playerSnapshot.isDashing ? 3.2 : 2.3)) {
         popBubble(b);
       }
     }
@@ -511,67 +549,17 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
       if (!m.active) continue;
       m.mesh.position.y = m.baseY + Math.sin(elapsed * 2.4 + m.phase) * 0.45;
       m.mesh.rotation.y += dt * 1.6;
-      // Bob peut aussi les percuter en sautant depuis le toit du tramway
+      m.beacon.visible = visionActive;
+
       const d = Math.hypot(
         bp.x - m.mesh.position.x,
-        bp.y + 2.0 - m.mesh.position.y,
+        bp.y + 0.7 - m.mesh.position.y,
         bp.z - m.mesh.position.z
       );
-      if (d < 3.0) {
+      if (d < (playerSnapshot.isDashing ? 3.5 : 2.7)) {
         shakeMiniSaucer(m);
       }
     }
-  }
-
-  function getNearestActivePylonPosition(fromPos) {
-    let best = null;
-    let bestDistSq = Infinity;
-    for (const p of pylons) {
-      if (!p.active) continue;
-      const dSq =
-        (p.position.x - fromPos.x) ** 2 + (p.position.z - fromPos.z) ** 2;
-      if (dSq < bestDistSq) {
-        bestDistSq = dSq;
-        best = p.position;
-      }
-    }
-    return best ? best.clone() : null;
-  }
-
-  function destroyNearestPylon(fromPos, maxRadius = 8) {
-    let best = null;
-    let bestDist = maxRadius;
-    for (const p of pylons) {
-      if (!p.active) continue;
-      const d = Math.hypot(p.position.x - fromPos.x, p.position.z - fromPos.z);
-      if (d <= bestDist) {
-        bestDist = d;
-        best = p;
-      }
-    }
-    if (best) {
-      destroyPylon(best);
-      return true;
-    }
-    return false;
-  }
-
-  function scatterSoldiersNear(fromPos, radius = 25) {
-    for (const s of footSoldiers) {
-      if (Math.hypot(s.mesh.position.x - fromPos.x, s.mesh.position.z - fromPos.z) <= radius) {
-        s.panicTimer = 3.5;
-      }
-    }
-  }
-
-  function getNextObjectivePosition() {
-    const activePylon = pylons.find((p) => p.active);
-    if (activePylon) return activePylon.position;
-    const activeBubble = bubbles.find((b) => b.active);
-    if (activeBubble) return activeBubble.position;
-    const activeSaucer = miniSaucers.find((s) => s.active);
-    if (activeSaucer) return activeSaucer.position;
-    return null;
   }
 
   function getNextObjectiveInfo() {
@@ -596,16 +584,11 @@ export function createSchnockisManager(scene, eventBus, patrimoineData) {
 
   return {
     root,
-    getAerialTargets,
-    getNearestActivePylonPosition,
-    destroyNearestPylon,
-    scatterSoldiersNear,
-    getNextObjectivePosition,
     getNextObjectiveInfo,
     emitProgress,
     update,
     dispose() {
-      unsubSlam();
+      for (const u of unsubs) u();
       scene.remove(root);
       for (const g of geometries) g.dispose();
       for (const m of materials) m.dispose();

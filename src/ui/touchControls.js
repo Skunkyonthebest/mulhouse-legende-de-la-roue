@@ -1,10 +1,11 @@
 import { PLAYER_STATES } from '../contracts.js';
+import { CAT_PROFILES } from '../player/catProfiles.js';
 
 /**
  * Contrôles tactiles multi-touch pour téléphone portable :
  * - Moitié gauche : joystick virtuel flottant (sprint auto au bord)
- * - Moitié droite : glisser le doigt pour orienter la caméra
- * - Boutons pouce droit : SAUT (maintien = saut chargé) & SLAM / LÂCHER
+ * - Moitié droite : glisser le doigt pour orienter le regard de la caméra
+ * - Boutons pouce droit : CHAT ↻ (switch), POUVOIR (maintien pour Poppy), SAUT (maintien = chargé)
  */
 export function createTouchControls(container, inputManager) {
   const layer = document.createElement('div');
@@ -17,8 +18,8 @@ export function createTouchControls(container, inputManager) {
     </div>
     <div class="touch-zone-right"></div>
     <div class="touch-actions">
-      <button type="button" class="touch-btn touch-btn--edgar" aria-label="Piqué d'Edgar">Edgar</button>
-      <button type="button" class="touch-btn touch-btn--slam" aria-label="Slam ou lâcher">Slam</button>
+      <button type="button" class="touch-btn touch-btn--switch" aria-label="Changer de chat">Chat ↻</button>
+      <button type="button" class="touch-btn touch-btn--power" aria-label="Pouvoir du chat">Pouvoir</button>
       <button type="button" class="touch-btn touch-btn--jump" aria-label="Saut chargé">Saut</button>
     </div>
   `;
@@ -28,8 +29,8 @@ export function createTouchControls(container, inputManager) {
   const rightZone = layer.querySelector('.touch-zone-right');
   const joyBase = layer.querySelector('.joystick-base');
   const joyKnob = layer.querySelector('.joystick-knob');
-  const btnEdgar = layer.querySelector('.touch-btn--edgar');
-  const btnSlam = layer.querySelector('.touch-btn--slam');
+  const btnSwitch = layer.querySelector('.touch-btn--switch');
+  const btnPower = layer.querySelector('.touch-btn--power');
   const btnJump = layer.querySelector('.touch-btn--jump');
 
   const MAX_RADIUS = 46;
@@ -134,30 +135,35 @@ export function createTouchControls(container, inputManager) {
     inputManager.setTouchJump(false);
   };
 
-  const onSlamStart = (e) => {
+  const onPowerStart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    btnSlam.classList.add('pressed');
-    inputManager.triggerTouchSlam();
+    btnPower.classList.add('pressed');
+    if (btnPower.dataset.wall === '1') {
+      inputManager.triggerTouchDetach();
+    } else {
+      inputManager.setTouchPower(true);
+    }
   };
 
-  const onSlamEnd = (e) => {
+  const onPowerEnd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    btnSlam.classList.remove('pressed');
+    btnPower.classList.remove('pressed');
+    inputManager.setTouchPower(false);
   };
 
-  const onEdgarStart = (e) => {
+  const onSwitchStart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    btnEdgar.classList.add('pressed');
-    inputManager.triggerTouchEdgar();
+    btnSwitch.classList.add('pressed');
+    inputManager.requestNextCat();
   };
 
-  const onEdgarEnd = (e) => {
+  const onSwitchEnd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    btnEdgar.classList.remove('pressed');
+    btnSwitch.classList.remove('pressed');
   };
 
   leftZone.addEventListener('touchstart', onLeftStart, { passive: false });
@@ -170,23 +176,29 @@ export function createTouchControls(container, inputManager) {
   rightZone.addEventListener('touchend', onRightEnd, { passive: false });
   rightZone.addEventListener('touchcancel', onRightEnd, { passive: false });
 
-  btnEdgar.addEventListener('touchstart', onEdgarStart, { passive: false });
-  btnEdgar.addEventListener('touchend', onEdgarEnd, { passive: false });
-  btnEdgar.addEventListener('touchcancel', onEdgarEnd, { passive: false });
+  btnSwitch.addEventListener('touchstart', onSwitchStart, { passive: false });
+  btnSwitch.addEventListener('touchend', onSwitchEnd, { passive: false });
+  btnSwitch.addEventListener('touchcancel', onSwitchEnd, { passive: false });
+
+  btnPower.addEventListener('touchstart', onPowerStart, { passive: false });
+  btnPower.addEventListener('touchend', onPowerEnd, { passive: false });
+  btnPower.addEventListener('touchcancel', onPowerEnd, { passive: false });
 
   btnJump.addEventListener('touchstart', onJumpStart, { passive: false });
   btnJump.addEventListener('touchend', onJumpEnd, { passive: false });
   btnJump.addEventListener('touchcancel', onJumpEnd, { passive: false });
 
-  btnSlam.addEventListener('touchstart', onSlamStart, { passive: false });
-  btnSlam.addEventListener('touchend', onSlamEnd, { passive: false });
-  btnSlam.addEventListener('touchcancel', onSlamEnd, { passive: false });
-
   return {
     update(snapshot, isTouchMode) {
       layer.classList.toggle('active', Boolean(isTouchMode));
-      btnSlam.textContent =
-        snapshot.state === PLAYER_STATES.WALL_CLING ? 'Lâcher' : 'Slam';
+      const isWall = snapshot.state === PLAYER_STATES.WALL_CLING;
+      btnPower.dataset.wall = isWall ? '1' : '0';
+      if (isWall) {
+        btnPower.textContent = 'Lâcher';
+      } else {
+        const profile = CAT_PROFILES[snapshot.activeCatId];
+        btnPower.textContent = profile ? profile.powerShort : 'Pouvoir';
+      }
     },
     dispose() {
       layer.remove();

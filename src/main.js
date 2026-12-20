@@ -5,12 +5,10 @@ import { EVENTS, MAX_DELTA_TIME, createEventBus } from './contracts.js';
 import { createTwilightAtmosphere } from './world/skyAndLighting.js';
 import { createMulhouseWorld } from './world/mulhouseWorld.js';
 import { createInputManager } from './player/inputManager.js';
-import { createBobController } from './player/bobController.js';
-import { createThirdPersonCamera } from './player/thirdPersonCamera.js';
-import { createBobAndSkunk } from './entities/bobAndSkunk.js';
-import { createEdgarCompanion } from './entities/edgarCompanion.js';
+import { createCatController } from './player/catController.js';
+import { createCatCamera } from './player/catCamera.js';
+import { createCatSquad } from './entities/catSquad.js';
 import { createSchnockisManager } from './entities/schnockisManager.js';
-import { createRooftopAllies } from './entities/rooftopAllies.js';
 import { createVfxManager } from './entities/vfxManager.js';
 import { createSoundEngine } from './audio/soundEngine.js';
 import { createHud } from './ui/hud.js';
@@ -42,9 +40,9 @@ function bootstrap() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
-    60,
+    62,
     window.innerWidth / window.innerHeight,
-    0.2,
+    0.15,
     400
   );
 
@@ -54,10 +52,8 @@ function bootstrap() {
   const world = createMulhouseWorld(scene, patrimoineData);
   const soundEngine = createSoundEngine(eventBus);
   const vfxManager = createVfxManager(scene, eventBus);
-  const bobAndSkunk = createBobAndSkunk(scene);
-  const edgar = createEdgarCompanion(scene, eventBus);
+  const catSquad = createCatSquad(scene);
   const schnockis = createSchnockisManager(scene, eventBus, patrimoineData);
-  const allies = createRooftopAllies(scene, eventBus);
 
   let hud = null;
   let carnet = null;
@@ -66,11 +62,11 @@ function bootstrap() {
     onCarnetToggle: () => carnet?.toggle(),
   });
 
-  const bobController = createBobController({
+  const catController = createCatController({
     colliders: world.colliders,
     eventBus,
   });
-  const thirdPersonCamera = createThirdPersonCamera(camera, eventBus);
+  const catCamera = createCatCamera(camera, eventBus, world.cameraCollisionMeshes);
 
   hud = createHud({
     rootElement: hudRoot,
@@ -119,9 +115,10 @@ function bootstrap() {
 
     const input = inputManager.poll();
     const isPausedByModal = carnet.isOpen() || victoryModal.isOpen();
+    const cameraAngles = catCamera.getAngles();
     const snapshot = isPausedByModal
-      ? bobController.snapshot
-      : bobController.update(dt, input, thirdPersonCamera.getYaw());
+      ? catController.snapshot
+      : catController.update(dt, input, cameraAngles);
 
     // Détection de la zone monument courante
     const activeMonument = world.findActiveMonument(snapshot.position);
@@ -138,13 +135,21 @@ function bootstrap() {
       });
     }
 
-    bobAndSkunk.update(dt, snapshot);
+    // Mise à jour de la caméra regard + Spring Arm, puis suivi de la tête du chat
+    if (!isPausedByModal) {
+      catCamera.update(dt, snapshot, input);
+    }
+    const updatedAngles = catCamera.getAngles();
+    catSquad.update(dt, snapshot, updatedAngles);
     schnockis.update(dt, snapshot);
-    allies.update(dt, snapshot, schnockis);
-    edgar.update(dt, snapshot, input, schnockis.getAerialTargets());
-    thirdPersonCamera.update(dt, snapshot, input);
     vfxManager.update(dt);
-    hud.update(rawDt > 0 ? rawDt : dt, snapshot, input, schnockis.getNextObjectiveInfo());
+    hud.update(
+      rawDt > 0 ? rawDt : dt,
+      snapshot,
+      input,
+      schnockis.getNextObjectiveInfo(),
+      updatedAngles
+    );
 
     renderer.render(scene, camera);
   }
@@ -156,11 +161,9 @@ function bootstrap() {
     cancelAnimationFrame(rafId);
     window.removeEventListener('resize', onResize);
     inputManager.dispose();
-    thirdPersonCamera.dispose();
-    bobAndSkunk.dispose();
-    edgar.dispose();
+    catCamera.dispose();
+    catSquad.dispose();
     schnockis.dispose();
-    allies.dispose();
     vfxManager.dispose();
     world.dispose();
     atmosphere.dispose();

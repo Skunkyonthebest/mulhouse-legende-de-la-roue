@@ -19,8 +19,8 @@
     {
       "id": "temple-saint-etienne",
       "nom": "Temple Saint-Étienne",
-      "sousTitre": "Flèche néo-gothique — Perchoir d'Edgar",
-      "interpretationSchnocki": "Antenne intergalactique géante en grès sculpté, défendue par un corbeau noir visiblement insensible aux rayons lasers.",
+      "sousTitre": "Flèche néo-gothique — Panorama du centre-ville",
+      "interpretationSchnocki": "Antenne intergalactique géante en grès sculpté, escaladée par des félins électrostatiques visiblement insensibles à la gravité.",
       "ficheHistorique": "Édifié entre 1859 et 1866 en style néo-gothique, le Temple Saint-Étienne culmine à 97 mètres, ce qui en fait le plus haut édifice protestant de France. Il conserve de remarquables vitraux du XIVe siècle."
     },
     {
@@ -54,13 +54,13 @@
   ],
   "flashInfo": [
     "FLASH INFO — Le Maire annonce la création d'un « Numéro Vert Anti-Soucoupes » ouvert de 14h à 14h30 les jeudis impairs.",
-    "FLASH INFO — L'Adjoint à la Réglementation rappelle qu'un T-Rex de 3,5 m sur les façades reste soumis au règlement de copropriété.",
+    "FLASH INFO — L'Adjoint à la Réglementation rappelle que l'escalade électrostatique des façades reste soumise au règlement de copropriété.",
     "FLASH INFO — La Conseillère Com salue « un rayonnement galactique inédit pour l'attractivité de Mulhouse ».",
     "FLASH INFO — Le Ministre des Affaires Imprévues juge la situation « sous contrôle, à quelques soucoupes près ».",
-    "FLASH INFO — Place de la Réunion : des témoins signalent un chat gris à lunettes d'aviateur pilotant un dinosaure rouge.",
+    "FLASH INFO — Place de la Réunion : des témoins signalent trois chats électrostatiques — dont un en lunettes d'aviateur — bondissant jusqu'aux nuages.",
     "FLASH INFO — Les Schnockis exigeraient la recette officielle de la tarte flambée avant toute négociation.",
     "FLASH INFO — L'Adjoint à la Réglementation verbalise une mini-soucoupe pour « stationnement gênant sur voie de tramway ».",
-    "FLASH INFO — Temple Saint-Étienne : un corbeau local aurait déjà percé trois bulles de lévitation en moins d'une minute."
+    "FLASH INFO — Centre-ville : Coco aurait traversé la Grand'Rue en un seul bond éclair devant des fantassins médusés."
   ],
   "communiquesSatire": [
     {
@@ -75,7 +75,7 @@
       "role": "L'Adjoint à la Réglementation",
       "badge": "Arrêté n°42",
       "declencheur": "pylon",
-      "texte": "Je rappelle solennellement à ce dinosaure rouge de 3,5 mètres que l'escalade magnétique des façades classées nécessite un formulaire Cerfa en trois exemplaires."
+      "texte": "Je rappelle solennellement à ces trois chats chargés en énergie statique que l'escalade des façades classées nécessite un formulaire Cerfa en trois exemplaires."
     },
     {
       "id": "com-com-1",
@@ -96,20 +96,20 @@
       "role": "L'Adjoint à la Réglementation",
       "badge": "Arrêté n°43",
       "declencheur": "saved-3",
-      "texte": "Les chats sur les toits (Coco et Poppy) ne portent pas de gilet haute visibilité réglementaire. Nous ouvrons un dossier de rappel à l'ordre bienveillant."
+      "texte": "Skunk, Coco et Poppy sur les toits ne portent pas de gilet haute visibilité réglementaire — un foulard rouge ne suffit pas. Rappel à l'ordre bienveillant."
     },
     {
       "id": "com-maire-victoire",
       "role": "Le Maire",
       "badge": "Allocution",
       "declencheur": "victory",
-      "texte": "Grâce à notre stratégie municipale rigoureuse — et accessoirement à un T-Rex magnétique, trois chats et un corbeau — la Roue de Mulhouse est sauvée !"
+      "texte": "Grâce à notre stratégie municipale rigoureuse — et accessoirement à trois chats électrostatiques — la Roue de Mulhouse est sauvée !"
     }
   ],
   "victoire": {
     "titre": "Mulhouse est sauvée !",
     "sousTitre": "Les Schnockis battent en retraite vers leur Musée Galactique (les mains vides).",
-    "resume": "Bob, Skunk, Edgar, Coco et Poppy ont protégé l'Hôtel de Ville, la Bibliothèque Grand'Rue, le Musée de l'Impression sur Étoffes et le Tramway !",
-    "citationFinale": "La Conseillère Com confirme qu'un défilé officiel aura lieu dès que l'Adjoint à la Réglementation aura homologué la selle de Bob."
+    "resume": "Skunk, Coco et Poppy ont protégé l'Hôtel de Ville, la Bibliothèque Grand'Rue, le Musée de l'Impression sur Étoffes et le Tramway !",
+    "citationFinale": "La Conseillère Com confirme qu'un défilé officiel aura lieu dès que l'Adjoint à la Réglementation aura homologué les lunettes d'aviateur de Skunk."
   }
 }
